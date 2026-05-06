@@ -1,0 +1,738 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Director Registration Section - MovieMatrix Premium Theme -->
+<section class="registration-section">
+  <!-- Premium MovieMatrix Background -->
+  <div class="matrix-bg">
+    <div class="gradient-overlay"></div>
+    <div class="subtle-pattern"></div>
+    <!-- Premium golden glow orbs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="container position-relative" data-aos="fade-up">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+
+        <!-- Premium MovieMatrix Header - Compact -->
+        <div class="text-center mb-2 animate__animated animate__fadeInDown">
+          <h2 class="premium-title" data-text="MovieMatrix">MovieMatrix</h2>
+          <span class="logo-dot">.</span>
+          <p class="premium-subtitle">Director Registration</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show message-alert" role="alert">
+              <i class="bi bi-info-circle-fill me-2"></i>
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <!-- Premium Registration Card - Ultra Compact -->
+        <div class="premium-card">
+          <!-- Gold Accent Line with shimmer -->
+          <div class="gold-accent"></div>
+          
+          <div class="card-inner">
+            <!-- Decorative Corner Elements -->
+            <div class="corner-decoration top-left"></div>
+            <div class="corner-decoration top-right"></div>
+            <div class="corner-decoration bottom-left"></div>
+            <div class="corner-decoration bottom-right"></div>
+
+            <!-- Welcome Text - Minimal Margin -->
+            <div class="text-center mb-2">
+              <h3 class="welcome-title">Apply as Director</h3>
+              <p class="welcome-subtitle">Join our director community</p>
+            </div>
+
+            <form method="POST" class="premium-form">
+              {% csrf_token %}
+
+              <!-- Full Name - Compact -->
+              <div class="form-group mb-2">
+                <label class="form-label">
+                  <i class="bi bi-person-fill"></i>
+                  <span>Full Name</span>
+                </label>
+                <div class="input-container">
+                  <input type="text" name="name" class="premium-input" 
+                         placeholder="Full name" required>
+                  <div class="input-border"></div>
+                  <div class="input-grid-decoration"></div>
+                </div>
+              </div>
+
+              <!-- Email - Compact -->
+              <div class="form-group mb-2">
+                <label class="form-label">
+                  <i class="bi bi-envelope-fill"></i>
+                  <span>Email Address</span>
+                </label>
+                <div class="input-container">
+                  <input type="email" name="email" class="premium-input" 
+                         placeholder="director@example.com" required>
+                  <div class="input-border"></div>
+                  <div class="input-grid-decoration"></div>
+                </div>
+              </div>
+
+              <!-- Experience & Specialization Row - Compact -->
+              <div class="row">
+                <div class="col-md-6 mb-2">
+                  <label class="form-label">
+                    <i class="bi bi-award-fill"></i>
+                    <span>Experience</span>
+                  </label>
+                  <div class="input-container">
+                    <input type="number" name="experience" class="premium-input" 
+                           placeholder="Years" min="0" required>
+                    <div class="input-border"></div>
+                    <div class="input-grid-decoration"></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6 mb-2">
+                  <label class="form-label">
+                    <i class="bi bi-film"></i>
+                    <span>Specialization</span>
+                  </label>
+                  <div class="input-container">
+                    <input type="text" name="specialization" class="premium-input" 
+                           placeholder="e.g., Drama" required>
+                    <div class="input-border"></div>
+                    <div class="input-grid-decoration"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Portfolio Link - Compact -->
+              <div class="form-group mb-2">
+                <label class="form-label">
+                  <i class="bi bi-link-45deg"></i>
+                  <span>Portfolio Link</span>
+                </label>
+                <div class="input-container">
+                  <input type="url" name="portfolio_link" class="premium-input" 
+                         placeholder="https://portfolio.com">
+                  <div class="input-border"></div>
+                  <div class="input-grid-decoration"></div>
+                </div>
+                <div class="form-hint">Optional</div>
+              </div>
+
+              <!-- Password - Compact -->
+              <div class="form-group mb-2">
+                <label class="form-label">
+                  <i class="bi bi-lock-fill"></i>
+                  <span>Password</span>
+                </label>
+                <div class="input-container">
+                  <div class="password-wrapper">
+                    <input type="password" name="password" id="password"
+                           class="premium-input" placeholder="Create password" required>
+                    <button class="password-toggle" type="button" id="togglePassword">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  <div class="input-border"></div>
+                  <div class="input-grid-decoration"></div>
+                </div>
+              </div>
+
+              <!-- Confirm Password - Compact -->
+              <div class="form-group mb-2">
+                <label class="form-label">
+                  <i class="bi bi-shield-lock-fill"></i>
+                  <span>Confirm Password</span>
+                </label>
+                <div class="input-container">
+                  <div class="password-wrapper">
+                    <input type="password" name="confirm_password" id="confirm_password"
+                           class="premium-input" placeholder="Confirm password" required>
+                    <button class="password-toggle" type="button" id="toggleConfirmPassword">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  <div class="input-border"></div>
+                  <div class="input-grid-decoration"></div>
+                </div>
+                <!-- Password Match Indicator - Compact -->
+                <div class="password-match-indicator" id="passwordMatchText">
+                  <span class="indicator-dot"></span>
+                  <span class="indicator-text">Must match</span>
+                </div>
+              </div>
+
+              <!-- Submit Button - Compact -->
+              <div class="d-grid mt-3">
+                <button type="submit" class="premium-button">
+                  <span class="btn-text">Apply as Director</span>
+                  <span class="btn-icon"><i class="bi bi-arrow-right"></i></span>
+                  <div class="button-glow"></div>
+                </button>
+              </div>
+
+              <!-- Login Link - Compact -->
+              <div class="text-center mt-2">
+                <p class="register-text">
+                  Already registered?
+                  <a href="{% url 'login' %}" class="register-link">
+                    Login <i class="bi bi-arrow-right-short"></i>
+                  </a>
+                </p>
+              </div>
+
+              <!-- Professional Tagline - Compact -->
+              <div class="matrix-tagline mt-2 text-center">
+                <span>Where Visionaries Create</span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Styles -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+.registration-section {
+  min-height: 100vh;
+  padding: 80px 0 40px;  /* Further reduced padding */
+  position: relative;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Premium MovieMatrix Background */
+.matrix-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #0A0A0A;
+  z-index: 0;
+}
+
+.gradient-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 40%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+              radial-gradient(circle at 70% 60%, rgba(212, 175, 55, 0.05) 0%, transparent 45%),
+              linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+  z-index: 1;
+}
+
+.subtle-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    linear-gradient(rgba(212, 175, 55, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index: 1;
+}
+
+/* Premium Glow Orbs */
+.glow-orb {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+  filter: blur(60px);
+  z-index: 1;
+  animation: orbFloat 15s ease-in-out infinite;
+}
+
+.orb-1 {
+  top: -100px;
+  right: -100px;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  bottom: -100px;
+  left: -100px;
+  width: 400px;
+  height: 400px;
+  animation-delay: -5s;
+}
+
+.orb-3 {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px;
+  height: 500px;
+  animation-delay: -10s;
+  opacity: 0.1;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+
+/* Premium Title - Compact */
+.premium-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800;
+  font-size: 32px;  /* Further reduced */
+  letter-spacing: 0.5px;
+  margin: 0;
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(
+    135deg,
+    #FFD700 0%,
+    #D4AF37 25%,
+    #FFEC8B 50%,
+    #D4AF37 75%,
+    #FFD700 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: goldShimmer 4s ease-in-out infinite;
+}
+
+@keyframes goldShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.premium-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  background: linear-gradient(45deg, 
+    rgba(0,0,0,0.3) 0%, 
+    transparent 50%, 
+    rgba(255,255,255,0.1) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  z-index: -1;
+}
+
+.logo-dot {
+  color: #FFD700;
+  font-size: 38px;  /* Further reduced */
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 
+    0 0 15px #FFD700,
+    0 0 30px rgba(255, 215, 0, 0.5),
+    0 0 45px rgba(255, 215, 0, 0.3);
+  margin-left: 2px;
+  position: relative;
+  top: -5px;
+  animation: dotGlow 2s ease-in-out infinite;
+}
+
+.premium-subtitle {
+  color: #D4AF37;
+  font-size: 12px;  /* Further reduced */
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+  font-weight: 400;
+  background: rgba(212, 175, 55, 0.1);
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 30px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+/* Premium Card - Ultra Compact */
+.premium-card {
+  position: relative;
+  background: rgba(15, 15, 15, 0.95);
+  border-radius: 16px;  /* Slightly reduced */
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.gold-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;  /* Reduced from 3px */
+  background: linear-gradient(90deg, #D4AF37, #FFD700, #996515, #FFD700, #D4AF37);
+  background-size: 200% 100%;
+  animation: accentShimmer 3s linear infinite;
+  z-index: 2;
+}
+
+.card-inner {
+  position: relative;
+  padding: 20px 25px;  /* Significantly reduced */
+  background: rgba(10, 10, 10, 0.95);
+  z-index: 1;
+}
+
+/* Corner Decorations - Smaller */
+.corner-decoration {
+  position: absolute;
+  width: 20px;  /* Reduced from 30px */
+  height: 20px;  /* Reduced from 30px */
+  border: 1.5px solid rgba(212, 175, 55, 0.15);
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.top-left {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.top-right {
+  top: 8px;
+  right: 8px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.bottom-left {
+  bottom: 8px;
+  left: 8px;
+  border-right: none;
+  border-top: none;
+}
+
+.bottom-right {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Welcome Text - Compact */
+.welcome-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;  /* Reduced */
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 2px;
+}
+
+.welcome-subtitle {
+  color: #999;
+  font-size: 12px;  /* Reduced */
+  margin: 0;
+}
+
+/* Form Styles - Ultra Compact */
+.form-group {
+  position: relative;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #D4AF37;
+  font-size: 11px;  /* Reduced */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;  /* Reduced */
+}
+
+.form-label i {
+  font-size: 11px;  /* Reduced */
+  color: #D4AF37;
+}
+
+.form-label span {
+  color: #CCC;
+}
+
+.input-container {
+  position: relative;
+}
+
+.premium-input {
+  width: 100%;
+  padding: 10px 14px;  /* Reduced padding */
+  background: #1A1A1A;
+  border: none;
+  border-radius: 8px;  /* Reduced */
+  color: #FFFFFF;
+  font-size: 13px;  /* Slightly reduced */
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.premium-input:focus {
+  outline: none;
+  background: #202020;
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.premium-input::placeholder {
+  color: #666;
+  font-size: 12px;  /* Smaller placeholder */
+}
+
+.input-border {
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  right: 6px;
+  height: 1.5px;  /* Slightly thinner */
+  background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  border-radius: 2px;
+  z-index: 2;
+}
+
+.input-grid-decoration {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  background-image: 
+    linear-gradient(45deg, rgba(212, 175, 55, 0.1) 1px, transparent 1px),
+    linear-gradient(-45deg, rgba(212, 175, 55, 0.1) 1px, transparent 1px);
+  background-size: 3px 3px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.form-hint {
+  color: #666;
+  font-size: 10px;  /* Smaller */
+  margin-top: 2px;
+  margin-left: 4px;
+}
+
+/* Password Field */
+.password-wrapper {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #D4AF37;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 2;
+  transition: all 0.3s ease;
+  font-size: 14px;  /* Smaller icon */
+}
+
+/* Password Match Indicator - Compact */
+.password-match-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  margin-left: 4px;
+}
+
+.indicator-dot {
+  width: 5px;  /* Smaller */
+  height: 5px;  /* Smaller */
+  border-radius: 50%;
+  background-color: #666;
+  transition: all 0.3s ease;
+}
+
+.indicator-text {
+  font-size: 10px;  /* Smaller */
+  color: #999;
+  transition: all 0.3s ease;
+}
+
+/* Premium Button - Compact */
+.premium-button {
+  position: relative;
+  padding: 12px 24px;  /* Reduced */
+  background: linear-gradient(135deg, #D4AF37 0%, #996515 100%);
+  border: none;
+  border-radius: 8px;
+  color: #0A0A0A;
+  font-size: 13px;  /* Reduced */
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Register Link - Compact */
+.register-text {
+  color: #999;
+  font-size: 12px;  /* Reduced */
+}
+
+.register-link {
+  color: #D4AF37;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;  /* Match text */
+}
+
+/* Matrix Tagline - Compact */
+.matrix-tagline {
+  color: #666;
+  font-size: 10px;  /* Smaller */
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  position: relative;
+  padding-top: 8px;  /* Reduced */
+  border-top: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+/* Message Alerts - Compact */
+.message-alert {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid #D4AF37;
+  border-radius: 8px;
+  color: #FFFFFF;
+  margin-bottom: 12px;  /* Reduced */
+  font-size: 12px;  /* Smaller */
+  backdrop-filter: blur(10px);
+  padding: 8px 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .registration-section {
+    padding: 60px 15px 30px;
+  }
+  
+  .premium-title {
+    font-size: 28px;
+  }
+  
+  .logo-dot {
+    font-size: 34px;
+    top: -4px;
+  }
+  
+  .card-inner {
+    padding: 15px 18px;  /* Even smaller on mobile */
+  }
+  
+  .premium-subtitle {
+    font-size: 11px;
+    padding: 2px 10px;
+  }
+  
+  .welcome-title {
+    font-size: 20px;
+  }
+}
+</style>
+
+<!-- Script (unchanged) -->
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', function() {
+  const passwordInput = document.getElementById('password');
+  const icon = this.querySelector('i');
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    icon.classList.remove('bi-eye');
+    icon.classList.add('bi-eye-slash');
+  } else {
+    passwordInput.type = 'password';
+    icon.classList.remove('bi-eye-slash');
+    icon.classList.add('bi-eye');
+  }
+});
+
+document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+  const confirmPasswordInput = document.getElementById('confirm_password');
+  const icon = this.querySelector('i');
+  if (confirmPasswordInput.type === 'password') {
+    confirmPasswordInput.type = 'text';
+    icon.classList.remove('bi-eye');
+    icon.classList.add('bi-eye-slash');
+  } else {
+    confirmPasswordInput.type = 'password';
+    icon.classList.remove('bi-eye-slash');
+    icon.classList.add('bi-eye');
+  }
+});
+
+// Real-time password match validation
+document.getElementById('confirm_password').addEventListener('input', function() {
+  const password = document.getElementById('password').value;
+  const confirmPassword = this.value;
+  const indicator = document.getElementById('passwordMatchText');
+  const indicatorDot = indicator.querySelector('.indicator-dot');
+  const indicatorText = indicator.querySelector('.indicator-text');
+  
+  if (confirmPassword === '') {
+    indicatorDot.style.backgroundColor = '#666';
+    indicatorText.textContent = 'Must match';
+    indicatorText.style.color = '#999';
+    this.classList.remove('is-valid', 'is-invalid');
+  } else if (password === confirmPassword) {
+    indicatorDot.style.backgroundColor = '#D4AF37';
+    indicatorDot.style.boxShadow = '0 0 8px #D4AF37';
+    indicatorText.textContent = '✓ Match';
+    indicatorText.style.color = '#D4AF37';
+    this.classList.remove('is-invalid');
+    this.classList.add('is-valid');
+  } else {
+    indicatorDot.style.backgroundColor = '#dc3545';
+    indicatorDot.style.boxShadow = 'none';
+    indicatorText.textContent = '✗ No match';
+    indicatorText.style.color = '#dc3545';
+    this.classList.remove('is-valid');
+    this.classList.add('is-invalid');
+  }
+});
+</script>
+{% endblock %}

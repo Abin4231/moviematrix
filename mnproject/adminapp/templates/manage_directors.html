@@ -1,0 +1,203 @@
+{% extends "adminbase.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Registered Directors</h2>
+    <hr>
+
+    <!-- ================= Success Messages via Query Parameters ================= -->
+    {% if request.GET.approved %}
+    <div class="alert alert-success">
+        Director approved successfully.
+    </div>
+    {% endif %}
+
+    {% if request.GET.moved %}
+    <div class="alert alert-success">
+        Director moved back to pending successfully.
+    </div>
+    {% endif %}
+
+    <!-- Toggle Buttons -->
+    <div class="mb-3">
+        <button class="btn btn-warning me-2" onclick="showSection('pending')">
+            Pending Directors
+        </button>
+        <button class="btn btn-success" onclick="showSection('approved')">
+            Approved Directors
+        </button>
+    </div>
+
+    <!-- ================= PENDING DIRECTORS ================= -->
+    <div id="pending-section">
+        {% for dir in directors %}
+        {% if dir.status|lower == "pending" %}
+        <div class="d-flex justify-content-between align-items-center border p-3 mb-2 shadow-sm bg-light rounded">
+
+            <!-- Left: Image + Info -->
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <img src="{% if dir.profile_image %}{{ dir.profile_image.url }}{% else %}https://via.placeholder.com/80{% endif %}"
+                         width="80" height="80" class="rounded-circle">
+                </div>
+                <div>
+                    <h5 class="mb-1">{{ dir.name }}</h5>
+                    <p class="mb-1"><strong>Email:</strong> {{ dir.email }}</p>
+                    <p class="mb-1"><strong>Experience:</strong> {{ dir.experience }} years</p>
+                    <p class="mb-0"><strong>Specialization:</strong> {{ dir.specialization }}</p>
+                </div>
+            </div>
+
+            <!-- Right: View only -->
+            <div class="text-end">
+                <button class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#directorModal"
+                        data-id="{{ dir.id }}"
+                        data-name="{{ dir.name }}"
+                        data-email="{{ dir.email }}"
+                        data-exp="{{ dir.experience }}"
+                        data-spec="{{ dir.specialization }}"
+                        data-portfolio="{{ dir.portfolio_link }}"
+                        data-image="{% if dir.profile_image %}{{ dir.profile_image.url }}{% else %}https://via.placeholder.com/150{% endif %}"
+                        data-status="pending">
+                    View
+                </button>
+            </div>
+        </div>
+        {% endif %}
+        {% empty %}
+        <p class="text-center">No pending directors.</p>
+        {% endfor %}
+    </div>
+
+    <!-- ================= APPROVED DIRECTORS ================= -->
+    <div id="approved-section" style="display:none;">
+        {% for dir in directors %}
+        {% if dir.status|lower == "approved" %}
+        <div class="d-flex justify-content-between align-items-center border p-3 mb-2 shadow-sm bg-light rounded">
+
+            <!-- Left: Image + Info -->
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <img src="{% if dir.profile_image %}{{ dir.profile_image.url }}{% else %}https://via.placeholder.com/80{% endif %}"
+                         width="80" height="80" class="rounded-circle">
+                </div>
+                <div>
+                    <h5 class="mb-1">{{ dir.name }}</h5>
+                    <p class="mb-1"><strong>Email:</strong> {{ dir.email }}</p>
+                    <p class="mb-1"><strong>Experience:</strong> {{ dir.experience }} years</p>
+                    <p class="mb-0"><strong>Specialization:</strong> {{ dir.specialization }}</p>
+                </div>
+            </div>
+
+            <!-- Right: View only -->
+            <div class="text-end">
+                <button class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#directorModal"
+                        data-id="{{ dir.id }}"
+                        data-name="{{ dir.name }}"
+                        data-email="{{ dir.email }}"
+                        data-exp="{{ dir.experience }}"
+                        data-spec="{{ dir.specialization }}"
+                        data-portfolio="{{ dir.portfolio_link }}"
+                        data-image="{% if dir.profile_image %}{{ dir.profile_image.url }}{% else %}https://via.placeholder.com/150{% endif %}"
+                        data-status="approved">
+                    View
+                </button>
+            </div>
+        </div>
+        {% endif %}
+        {% empty %}
+        <p class="text-center">No approved directors.</p>
+        {% endfor %}
+    </div>
+
+    <!-- ================= DIRECTOR PROFILE MODAL ================= -->
+    <div class="modal fade" id="directorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+            <div class="modal-content">
+
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Director Profile</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <img id="modalImage" class="rounded-circle mb-3" width="120" height="120">
+                            <h5 id="modalName" class="mb-1"></h5>
+                            <p class="text-muted mb-0" id="modalSpecialization"></p>
+                        </div>
+                        <div class="col-md-8">
+                            <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+                            <p><strong>Experience:</strong> <span id="modalExperience"></span> years</p>
+                            <p><strong>Portfolio:</strong>
+                                <a id="modalPortfolio" href="#" target="_blank">View Portfolio</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <!-- Approve button only inside modal for pending directors -->
+                    <form id="modalApproveForm" method="post" style="display:none;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </form>
+
+                    <!-- Move to Pending button only inside modal for approved directors -->
+                    <form id="modalMoveForm" method="post" style="display:none;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning">Move to Pending</button>
+                    </form>
+
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+function showSection(section) {
+    document.getElementById('pending-section').style.display =
+        section === 'pending' ? 'block' : 'none';
+    document.getElementById('approved-section').style.display =
+        section === 'approved' ? 'block' : 'none';
+}
+
+// Modal populate
+var directorModal = document.getElementById('directorModal');
+directorModal.addEventListener('show.bs.modal', function (event) {
+    var btn = event.relatedTarget;
+
+    document.getElementById('modalName').innerText = btn.dataset.name;
+    document.getElementById('modalEmail').innerText = btn.dataset.email;
+    document.getElementById('modalExperience').innerText = btn.dataset.exp;
+    document.getElementById('modalSpecialization').innerText = btn.dataset.spec;
+    document.getElementById('modalPortfolio').href = btn.dataset.portfolio;
+    document.getElementById('modalImage').src = btn.dataset.image;
+
+    let approveForm = document.getElementById('modalApproveForm');
+    let moveForm = document.getElementById('modalMoveForm');
+
+    approveForm.style.display = "none";
+    moveForm.style.display = "none";
+
+    if (btn.dataset.status === "pending") {
+        approveForm.style.display = "inline-block";
+        approveForm.action = "/admin_dashboard/approve-director/" + btn.dataset.id + "/";
+    } else {
+        moveForm.style.display = "inline-block";
+        moveForm.action = "/admin_dashboard/move-to-pending/" + btn.dataset.id + "/";
+    }
+});
+</script>
+
+{% endblock %}

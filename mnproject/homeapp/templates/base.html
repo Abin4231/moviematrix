@@ -1,0 +1,436 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>{% block title %}MovieMatrix - Premium Cinema Experience{% endblock %}</title>
+  <meta name="description" content="{% block description %}Discover, explore, and enjoy the world of cinema with MovieMatrix. Your ultimate destination for movies, reviews, and entertainment.{% endblock %}">
+  <meta name="keywords" content="{% block keywords %}movies, cinema, films, reviews, entertainment, streaming{% endblock %}">
+
+  <!-- Favicons -->
+  <link href={% static "mainstyle/img/favicon.png" %} rel="icon">
+  <link href={% static "mainstyle/img/apple-touch-icon.png" %} rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,600;0,700;0,900;1,100;1,300;1,400;1,500;1,600;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href={% static "mainstyle/vendor/bootstrap/css/bootstrap.min.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/bootstrap-icons/bootstrap-icons.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/aos/aos.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/swiper/swiper-bundle.min.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/glightbox/css/glightbox.min.css" %} rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href={% static "mainstyle/css/main.css" %} rel="stylesheet">
+
+  <!-- =======================================================
+  * Template Name: Gp
+  * Template URL: https://bootstrapmade.com/gp-free-multipurpose-html-bootstrap-template/
+  * Updated: Aug 15 2024 with Bootstrap v5.3.3
+  * Author: BootstrapMade.com
+  * License: https://bootstrapmade.com/license/
+  ======================================================== -->
+  <style>
+    /* Premium Holographic Grid Logo with Golden Text */
+    .premium-logo-container {
+      display: flex;
+      align-items: center;
+      margin-right: 20px;
+      position: relative;
+    }
+    
+    /* Holographic Grid Container */
+    .holographic-grid {
+      width: 60px;
+      height: 60px;
+      position: relative;
+      perspective: 1000px;
+    }
+    
+    /* 3D Cube Structure */
+    .grid-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float3D 8s ease-in-out infinite;
+    }
+    
+    @keyframes float3D {
+      0%, 100% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      25% { transform: rotateX(10deg) rotateY(20deg) rotateZ(5deg); }
+      50% { transform: rotateX(-5deg) rotateY(-15deg) rotateZ(-3deg); }
+      75% { transform: rotateX(5deg) rotateY(25deg) rotateZ(2deg); }
+    }
+    
+    /* Grid Lines */
+    .grid-line {
+      position: absolute;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 215, 0, 0.6), 
+        transparent);
+      border-radius: 1px;
+    }
+    
+    .grid-line.horizontal {
+      width: 100%;
+      height: 1px;
+      left: 0;
+    }
+    
+    .grid-line.vertical {
+      width: 1px;
+      height: 100%;
+      top: 0;
+    }
+    
+    /* Grid Nodes - Premium Golden Glow */
+    .grid-node {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle at 30% 30%, 
+        #FFD700, 
+        #D4AF37 50%, 
+        #B8860B 100%);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 15px #FFD700,
+        0 0 30px rgba(255, 215, 0, 0.5),
+        0 0 45px rgba(255, 215, 0, 0.3);
+      z-index: 2;
+      animation: nodePulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes nodePulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.5),
+          0 0 45px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        transform: scale(1.4);
+        box-shadow: 
+          0 0 25px #FFD700,
+          0 0 50px rgba(255, 215, 0, 0.7),
+          0 0 75px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    /* Staggered animation delays for nodes */
+    .grid-node:nth-child(1) { animation-delay: 0s; top: 10%; left: 10%; }
+    .grid-node:nth-child(2) { animation-delay: 0.3s; top: 10%; left: 50%; }
+    .grid-node:nth-child(3) { animation-delay: 0.6s; top: 10%; left: 90%; }
+    .grid-node:nth-child(4) { animation-delay: 0.9s; top: 50%; left: 10%; }
+    .grid-node:nth-child(5) { animation-delay: 1.2s; top: 50%; left: 50%; }
+    .grid-node:nth-child(6) { animation-delay: 1.5s; top: 50%; left: 90%; }
+    .grid-node:nth-child(7) { animation-delay: 1.8s; top: 90%; left: 10%; }
+    .grid-node:nth-child(8) { animation-delay: 2.1s; top: 90%; left: 50%; }
+    .grid-node:nth-child(9) { animation-delay: 2.4s; top: 90%; left: 90%; }
+    
+    /* Holographic Glow Effect */
+    .holographic-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at center, 
+        rgba(255, 215, 0, 0.1) 0%,
+        rgba(255, 215, 0, 0.05) 30%,
+        transparent 70%);
+      border-radius: 15px;
+      filter: blur(10px);
+      z-index: 1;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    /* Premium Golden Text */
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.5px;
+      position: relative;
+      background: linear-gradient(
+        135deg,
+        #FFD700 0%,
+        #D4AF37 25%,
+        #FFEC8B 50%,
+        #D4AF37 75%,
+        #FFD700 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: goldShimmer 4s ease-in-out infinite;
+    }
+    
+    @keyframes goldShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .logo-text::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      background: linear-gradient(45deg, 
+        rgba(0,0,0,0.3) 0%, 
+        transparent 50%, 
+        rgba(255,255,255,0.1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      z-index: -1;
+    }
+    
+    /* Premium Golden Dot */
+    .logo-dot {
+      color: #FFD700;
+      font-size: 40px;
+      font-weight: 900;
+      text-shadow: 
+        0 0 10px #FFD700,
+        0 0 20px rgba(255, 215, 0, 0.5),
+        0 0 30px rgba(255, 215, 0, 0.3);
+      margin-left: 2px;
+      position: relative;
+      animation: dotGlow 2s ease-in-out infinite;
+    }
+    
+    @keyframes dotGlow {
+      0%, 100% { 
+        text-shadow: 
+          0 0 10px #FFD700,
+          0 0 20px rgba(255, 215, 0, 0.5),
+          0 0 30px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        text-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.7),
+          0 0 45px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    /* Hover Effects */
+    .logo:hover .grid-3d {
+      animation-duration: 4s;
+    }
+    
+    .logo:hover .grid-node {
+      animation-duration: 1.5s;
+    }
+    
+    .logo:hover .logo-text {
+      animation-duration: 2s;
+    }
+    
+    @media (max-width: 768px) {
+      .premium-logo-container {
+        margin-right: 15px;
+      }
+      .holographic-grid {
+        width: 50px;
+        height: 50px;
+      }
+      .grid-node {
+        width: 6px;
+        height: 6px;
+      }
+      .logo-text {
+        font-size: 26px;
+      }
+      .logo-dot {
+        font-size: 32px;
+      }
+    }
+    
+    /* Subtle background pattern for premium feel */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Center footer logo and remove contact info */
+    .footer .footer-top .footer-about {
+      text-align: center;
+    }
+    
+    .footer .footer-top .footer-about .footer-contact {
+      display: none;
+    }
+    
+    .footer .footer-top .footer-about .social-links {
+      display: none;
+    }
+    
+    /* Center the copyright section */
+    .footer .copyright {
+      text-align: center;
+    }
+    
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+
+<body class="{% block body_class %}index-page{% endblock %}">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+      <!-- Premium Holographic Grid Logo with Golden Text -->
+      <a href="{% url 'index' %}" class="logo d-flex align-items-center me-auto me-lg-0">
+        <div class="premium-logo-container">
+          <div class="holographic-grid">
+            <div class="holographic-glow"></div>
+            <div class="grid-3d">
+              <!-- Grid lines -->
+              <div class="grid-line horizontal" style="top: 25%;"></div>
+              <div class="grid-line horizontal" style="top: 50%;"></div>
+              <div class="grid-line horizontal" style="top: 75%;"></div>
+              <div class="grid-line vertical" style="left: 25%;"></div>
+              <div class="grid-line vertical" style="left: 50%;"></div>
+              <div class="grid-line vertical" style="left: 75%;"></div>
+              
+              <!-- Grid nodes -->
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+            </div>
+          </div>
+        </div>
+        <h1 class="sitename logo-text" data-text="MovieMatrix">MovieMatrix</h1>
+        <span class="logo-dot">.</span>
+      </a>
+
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="{% url 'index' %}" class="{% if request.path == '/' %}active{% endif %}">Home<br></a></li>
+          <!-- <li><a href="#about">About</a></li>
+          <li><a href="#now-playing">Now Playing</a></li>
+          <li><a href="#coming-soon">Coming Soon</a></li>
+          <li><a href="#reviews">Reviews</a></li> -->
+          <li class="dropdown"><a href="#"><span>Registration</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="{% url 'register' %}">Crew Registration</a></li>
+              <li><a href="{% url 'director_register' %}">Director Registration</a></li>
+            </ul>
+          </li>
+          <!-- <li><a href="#contact">Contact</a></li> -->
+          {% if user.is_authenticated %}
+          <li class="dropdown"><a href="#"><span>Account</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="#">Profile</a></li>
+              <li><a href="#">Dashboard</a></li>
+              {% if user.is_director %}
+              <li><a href="#">Director Panel</a></li>
+              {% endif %}
+              <li><a href="{% url 'logout' %}">Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="dropdown"><a href="#"><span>Join</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="{% url 'login' %}">Login</a></li>
+              <li><a href="{% url 'register' %}">Register as User</a></li>
+              <li><a href="{% url 'director_register' %}">Register as Director</a></li>
+            </ul>
+          </li>
+          {% endif %}
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+
+      {% if user.is_authenticated %}
+      <a class="btn-getstarted" href="{% url 'index' %}#now-playing">Explore Movies</a>
+      {% else %}
+      <a class="btn-getstarted" href="{% url 'register' %}">Join Now</a>
+      {% endif %}
+
+    </div>
+  </header>
+
+  <main class="main">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <footer id="footer" class="footer dark-background">
+    <div class="footer-top">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-12 footer-about text-center">
+            <a href="{% url 'index' %}" class="logo d-inline-flex align-items-center justify-content-center">
+              <span class="sitename logo-text" data-text="MovieMatrix">MovieMatrix</span>
+              <span class="logo-dot">.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="copyright">
+      <div class="container text-center">
+        <p>© <span>Copyright</span> <strong class="px-1 sitename logo-text" data-text="MovieMatrix">MovieMatrix</strong> <span>All Rights Reserved</span></p>
+        {% comment %} <div class="credits">
+          Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> | Content by MovieMatrix Team
+        </div> {% endcomment %}
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src={% static "mainstyle/vendor/bootstrap/js/bootstrap.bundle.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/php-email-form/validate.js" %}></script>
+  <script src={% static "mainstyle/vendor/aos/aos.js" %}></script>
+  <script src={% static "mainstyle/vendor/swiper/swiper-bundle.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/glightbox/js/glightbox.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/imagesloaded/imagesloaded.pkgd.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/isotope-layout/isotope.pkgd.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/purecounter/purecounter_vanilla.js" %}></script>
+
+  <!-- Main JS File -->
+  <script src={% static "mainstyle/js/main.js" %}></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

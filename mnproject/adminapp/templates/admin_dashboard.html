@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>MovieMatrix - ADMIN Dashboard</title>
+  <meta name="description" content="Admin dashboard for managing directors, projects, and complaints.">
+  <meta name="keywords" content="admin, dashboard, directors, projects, complaints, management">
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,600;0,700;0,900;1,100;1,300;1,400;1,500;1,600;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Dashboard Styles -->
+  <style>
+    :root {
+      --dashboard-sidebar-width: 280px;
+      --dashboard-header-height: 70px;
+      --primary-gold: #FFD700;
+      --secondary-gold: #D4AF37;
+      --light-gold: #FFEC8B;
+      --background-white: #FFFFFF;
+      --background-light: #F8F9FA;
+      --background-offwhite: #F5F5F5;
+      --card-bg: #FFFFFF;
+      --sidebar-bg: #FFFEF7;
+      --text-dark: #2C3E50;
+      --text-gray: #6C757D;
+      --text-light: #95A5A6;
+      --border-color: #F0F0F0;
+      --shadow-light: rgba(0, 0, 0, 0.05);
+      --shadow-medium: rgba(0, 0, 0, 0.08);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background-color: var(--background-offwhite);
+      color: var(--text-dark);
+      font-family: 'Roboto', sans-serif;
+      min-height: 100vh;
+    }
+    
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--background-light) 0%, var(--background-white) 100%);
+    }
+    
+    .dashboard-sidebar {
+      width: var(--dashboard-sidebar-width);
+      background: var(--sidebar-bg);
+      position: fixed;
+      height: 100vh;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+      border-right: 2px solid rgba(255, 215, 0, 0.15);
+      padding: 20px 0;
+      box-shadow: 5px 0 25px rgba(212, 175, 55, 0.08);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 236, 139, 0.05) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+    }
+    
+    .dashboard-main {
+      margin-left: var(--dashboard-sidebar-width);
+      flex: 1;
+      padding: 30px;
+      background: transparent;
+    }
+    
+    .sidebar-logo {
+      padding: 0 20px 20px;
+      text-align: center;
+      border-bottom: 2px solid rgba(255, 215, 0, 0.1);
+      margin-bottom: 30px;
+      background: linear-gradient(to right, transparent, rgba(255, 215, 0, 0.05), transparent);
+    }
+    
+    .sidebar-logo a,
+    .sidebar-logo a:link,
+    .sidebar-logo a:visited,
+    .sidebar-logo a:hover,
+    .sidebar-logo a:active {
+      text-decoration: none !important;
+      outline: none;
+      border-bottom: none;
+      box-shadow: none;
+    }
+    
+    .sidebar-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .sidebar-nav li {
+      margin-bottom: 5px;
+    }
+    
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      color: var(--text-gray);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      margin: 0 10px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    
+    .sidebar-nav a:hover {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 236, 139, 0.1));
+      color: var(--secondary-gold);
+      border-left-color: var(--primary-gold);
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.1);
+    }
+    
+    .sidebar-nav a.active {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 236, 139, 0.15));
+      color: var(--secondary-gold);
+      border-left-color: var(--primary-gold);
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(255, 215, 0, 0.15);
+    }
+    
+    .sidebar-nav i {
+      margin-right: 12px;
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .dashboard-header {
+      background: var(--card-bg);
+      padding: 25px 30px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 30px var(--shadow-medium);
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      background-image: linear-gradient(to right, rgba(255, 215, 0, 0.03), rgba(255, 236, 139, 0.03));
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .dashboard-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-gold), var(--light-gold), var(--primary-gold));
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite linear;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 24px;
+      color: #FFFFFF;
+      border: 3px solid rgba(255, 215, 0, 0.3);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+    
+    .dashboard-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 30px var(--shadow-medium);
+      border: 1px solid rgba(255, 215, 0, 0.15);
+      background-image: 
+        radial-gradient(circle at 100% 0%, rgba(255, 236, 139, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 0% 100%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-gold), var(--light-gold));
+      opacity: 0.3;
+    }
+    
+    .dashboard-card h3 {
+      color: var(--text-dark);
+      margin-bottom: 25px;
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      position: relative;
+      padding-bottom: 15px;
+    }
+    
+    .dashboard-card h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-gold), var(--light-gold));
+      border-radius: 2px;
+    }
+    
+    /* Animated Welcome Message */
+    .welcome-text {
+      overflow: hidden;
+    }
+    
+    .welcome-text h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold), var(--light-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% auto;
+      animation: textShine 3s ease-in-out infinite;
+    }
+    
+    @keyframes textShine {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .typing-text {
+      overflow: hidden;
+      border-right: 2px solid var(--primary-gold);
+      white-space: nowrap;
+      animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+    }
+    
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: var(--primary-gold); }
+    }
+    
+    /* Quick Links Grid */
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+    
+    .quick-link-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(255, 215, 0, 0.1);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .quick-link-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+      transition: 0.5s;
+    }
+    
+    .quick-link-card:hover::before {
+      left: 100%;
+    }
+    
+    .quick-link-card:hover {
+      transform: translateY(-10px);
+      border-color: var(--primary-gold);
+      box-shadow: 0 20px 40px rgba(255, 215, 0, 0.15);
+    }
+    
+    .quick-link-icon {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 236, 139, 0.1));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .quick-link-card:hover .quick-link-icon {
+      transform: scale(1.1);
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 236, 139, 0.2));
+    }
+    
+    .quick-link-icon i {
+      font-size: 32px;
+      color: var(--secondary-gold);
+    }
+    
+    .quick-link-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+    
+    .quick-link-desc {
+      font-size: 14px;
+      color: var(--text-gray);
+      line-height: 1.5;
+    }
+    
+    .quick-link-stats {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 215, 0, 0.1);
+      font-size: 13px;
+      color: var(--secondary-gold);
+      font-weight: 500;
+    }
+    
+    /* Premium Logo Styles */
+    .premium-logo-container {
+      display: flex;
+      align-items: center;
+      margin-right: 20px;
+      position: relative;
+    }
+    
+    .holographic-grid {
+      width: 60px;
+      height: 60px;
+      position: relative;
+      perspective: 1000px;
+    }
+    
+    .grid-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float3D 8s ease-in-out infinite;
+    }
+    
+    @keyframes float3D {
+      0%, 100% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      25% { transform: rotateX(10deg) rotateY(20deg) rotateZ(5deg); }
+      50% { transform: rotateX(-5deg) rotateY(-15deg) rotateZ(-3deg); }
+      75% { transform: rotateX(5deg) rotateY(25deg) rotateZ(2deg); }
+    }
+    
+    .grid-line {
+      position: absolute;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 215, 0, 0.6), 
+        transparent);
+      border-radius: 1px;
+    }
+    
+    .grid-line.horizontal {
+      width: 100%;
+      height: 1px;
+      left: 0;
+    }
+    
+    .grid-line.vertical {
+      width: 1px;
+      height: 100%;
+      top: 0;
+    }
+    
+    .grid-node {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle at 30% 30%, 
+        #FFD700, 
+        #D4AF37 50%, 
+        #B8860B 100%);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 15px #FFD700,
+        0 0 30px rgba(255, 215, 0, 0.5),
+        0 0 45px rgba(255, 215, 0, 0.3);
+      z-index: 2;
+      animation: nodePulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes nodePulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.5),
+          0 0 45px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        transform: scale(1.4);
+        box-shadow: 
+          0 0 25px #FFD700,
+          0 0 50px rgba(255, 215, 0, 0.7),
+          0 0 75px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    .grid-node:nth-child(1) { animation-delay: 0s; top: 10%; left: 10%; }
+    .grid-node:nth-child(2) { animation-delay: 0.3s; top: 10%; left: 50%; }
+    .grid-node:nth-child(3) { animation-delay: 0.6s; top: 10%; left: 90%; }
+    .grid-node:nth-child(4) { animation-delay: 0.9s; top: 50%; left: 10%; }
+    .grid-node:nth-child(5) { animation-delay: 1.2s; top: 50%; left: 50%; }
+    .grid-node:nth-child(6) { animation-delay: 1.5s; top: 50%; left: 90%; }
+    .grid-node:nth-child(7) { animation-delay: 1.8s; top: 90%; left: 10%; }
+    .grid-node:nth-child(8) { animation-delay: 2.1s; top: 90%; left: 50%; }
+    .grid-node:nth-child(9) { animation-delay: 2.4s; top: 90%; left: 90%; }
+    
+    .holographic-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at center, 
+        rgba(255, 215, 0, 0.1) 0%,
+        rgba(255, 215, 0, 0.05) 30%,
+        transparent 70%);
+      border-radius: 15px;
+      filter: blur(10px);
+      z-index: 1;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.5px;
+      position: relative;
+      background: linear-gradient(
+        135deg,
+        #FFD700 0%,
+        #D4AF37 25%,
+        #FFEC8B 50%,
+        #D4AF37 75%,
+        #FFD700 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: goldShimmer 4s ease-in-out infinite;
+      text-decoration: none !important;
+      border-bottom: none !important;
+      outline: none !important;
+    }
+    
+    @keyframes goldShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .logo-text::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      background: linear-gradient(45deg, 
+        rgba(0,0,0,0.3) 0%, 
+        transparent 50%, 
+        rgba(255,255,255,0.1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      z-index: -1;
+    }
+    
+    .logo-dot {
+      color: #FFD700;
+      font-size: 40px;
+      font-weight: 900;
+      text-shadow: 
+        0 0 10px #FFD700,
+        0 0 20px rgba(255, 215, 0, 0.5),
+        0 0 30px rgba(255, 215, 0, 0.3);
+      margin-left: 2px;
+      position: relative;
+      animation: dotGlow 2s ease-in-out infinite;
+      text-decoration: none;
+      display: inline-block;
+    }
+    
+    @keyframes dotGlow {
+      0%, 100% { 
+        text-shadow: 
+          0 0 10px #FFD700,
+          0 0 20px rgba(255, 215, 0, 0.5),
+          0 0 30px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        text-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.7),
+          0 0 45px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    .d-flex {
+      display: flex;
+    }
+    
+    .justify-content-between {
+      justify-content: space-between;
+    }
+    
+    .align-items-center {
+      align-items: center;
+    }
+    
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .mb-4 { margin-bottom: 1.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    
+    .text-muted {
+      color: var(--text-gray);
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .dashboard-footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 2px solid rgba(255, 215, 0, 0.1);
+      color: var(--text-gray);
+      font-size: 14px;
+      text-align: center;
+      background: linear-gradient(to right, transparent, rgba(255, 215, 0, 0.05), transparent);
+      padding: 20px;
+      border-radius: 15px;
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard-sidebar {
+        width: 70px;
+      }
+      
+      .dashboard-main {
+        margin-left: 70px;
+        padding: 20px;
+      }
+      
+      .sidebar-logo .logo-text,
+      .sidebar-nav span {
+        display: none;
+      }
+      
+      .sidebar-nav a {
+        justify-content: center;
+        padding: 15px;
+        margin: 0 5px;
+      }
+      
+      .sidebar-nav i {
+        margin-right: 0;
+        font-size: 20px;
+      }
+      
+      .premium-logo-container {
+        margin-right: 10px;
+      }
+      .holographic-grid {
+        width: 50px;
+        height: 50px;
+      }
+      .grid-node {
+        width: 6px;
+        height: 6px;
+      }
+      .logo-text {
+        font-size: 26px;
+      }
+      .logo-dot {
+        font-size: 32px;
+      }
+      
+      .quick-links-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .welcome-text h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-logo">
+        <a href="#" class="logo d-flex align-items-center justify-content-center" style="text-decoration: none; border-bottom: none;">
+          <div class="premium-logo-container">
+            <div class="holographic-grid">
+              <div class="holographic-glow"></div>
+              <div class="grid-3d">
+                <div class="grid-line horizontal" style="top: 25%;"></div>
+                <div class="grid-line horizontal" style="top: 50%;"></div>
+                <div class="grid-line horizontal" style="top: 75%;"></div>
+                <div class="grid-line vertical" style="left: 25%;"></div>
+                <div class="grid-line vertical" style="left: 50%;"></div>
+                <div class="grid-line vertical" style="left: 75%;"></div>
+                
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+                <div class="grid-node"></div>
+              </div>
+            </div>
+          </div>
+          <h1 class="sitename logo-text" data-text="MovieMatrix" style="text-decoration: none; border-bottom: none;">MovieMatrix</h1>
+          <span class="logo-dot" style="text-decoration: none;">.</span>
+        </a>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a href="{% url 'adminapp:admindashboard' %}" class="active">
+              <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'adminapp:manage_directors' %}">
+              <i class="bi bi-person-badge"></i>
+              <span>Manage Directors</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'adminapp:add_crew_role' %}">
+              <i class="bi bi-film"></i>
+              <span>Manage Crew Roles</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'adminapp:admin_view_projects' %}">
+              <i class="bi bi-film"></i>
+              <span>Manage Projects</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'adminapp:admin_complaints' %}">
+              <i class="bi bi-chat-left-text"></i>
+              <span>Manage Complaints</span>
+            </a>
+          </li>
+           <li>
+            <a href="{% url 'adminapp:admin_report' %}">
+              <i class="bi bi-chat-left-text"></i>
+              <span>Report</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'adminapp:admin_logout' %}" onclick="return confirmLogout()">
+              <i class="bi bi-box-arrow-right"></i>
+              <span>Logout</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <!-- Dashboard Header with Animated Welcome Message -->
+      <div class="dashboard-header">
+        <div class="welcome-text">
+          <h1 class="mb-2 typing-text">Welcome back, Admin! 👋</h1>
+          <p class="text-muted">Admin Dashboard • Last login: Today, 10:30 AM</p>
+        </div>
+        <div class="user-profile">
+          <div class="user-avatar">
+            A
+          </div>
+          <div>
+            <h5 class="mb-0">Administrator</h5>
+            <p class="text-muted mb-0">SUPER ADMIN</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Links Section -->
+      <div class="dashboard-card">
+        <h3>Quick Links</h3>
+        <div class="quick-links-grid">
+          <a href="{% url 'adminapp:manage_directors' %}" class="quick-link-card">
+            <div class="quick-link-icon">
+              <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="quick-link-title">Manage Directors</div>
+            <div class="quick-link-desc">View, add, edit, or remove directors from the platform</div>
+            <div class="quick-link-stats">
+              <i class="bi bi-people"></i> 25 Active Directors
+            </div>
+          </a>
+          
+          <a href="{% url 'adminapp:add_crew_role' %}" class="quick-link-card">
+            <div class="quick-link-icon">
+              <i class="bi bi-briefcase"></i>
+            </div>
+            <div class="quick-link-title">Manage Crew Roles</div>
+            <div class="quick-link-desc">Define and manage crew roles, positions, and responsibilities</div>
+            <div class="quick-link-stats">
+              <i class="bi bi-tags"></i> 12 Available Roles
+            </div>
+          </a>
+          
+          <a href="{% url 'adminapp:admin_view_projects' %}" class="quick-link-card">
+            <div class="quick-link-icon">
+              <i class="bi bi-film"></i>
+            </div>
+            <div class="quick-link-title">Manage Projects</div>
+            <div class="quick-link-desc">Oversee all film projects, budgets, and production status</div>
+            <div class="quick-link-stats">
+              <i class="bi bi-play-circle"></i> 48 Active Projects
+            </div>
+          </a>
+          
+          <a href="{% url 'adminapp:admin_complaints' %}" class="quick-link-card">
+            <div class="quick-link-icon">
+              <i class="bi bi-chat-left-text"></i>
+            </div>
+            <div class="quick-link-title">Manage Complaints</div>
+            <div class="quick-link-desc">Review and resolve user complaints and support tickets</div>
+            <div class="quick-link-stats">
+              <i class="bi bi-exclamation-circle"></i> 12 Pending Complaints
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="dashboard-footer">
+        <p>MovieMatrix ADMIN Dashboard v2.1 • © 2026 MovieMatrix. All rights reserved.</p>
+        <p class="text-muted mt-2">Last updated: Today, 11:45 AM • Server status: <span style="color: #4CAF50;">●</span> Online</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dashboard JS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Update current time
+      function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const dateString = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        
+        const timeElement = document.querySelector('.dashboard-header p');
+        if (timeElement) {
+          timeElement.innerHTML = `Admin Dashboard • ${dateString}, ${timeString}`;
+        }
+      }
+
+      updateTime();
+      setInterval(updateTime, 60000);
+
+      // Add animation to quick links on scroll
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.quick-link-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(card);
+      });
+    });
+
+    // Logout confirmation function
+    function confirmLogout() {
+      return confirm('Are you sure you want to logout?');
+    }
+  </script>
+</body>
+</html>

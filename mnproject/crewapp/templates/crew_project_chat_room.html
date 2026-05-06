@@ -1,0 +1,468 @@
+{% extends 'crewbase.html' %}
+{% load static %}
+
+{% block title %}Chat - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <div class="chat-header-left">
+            <a href="{% url 'crewapp:crew_requested_projects' %}" class="back-btn">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div class="chat-info">
+                <h2>{{ project.title }}</h2>
+                <p class="chat-meta">
+                    <i class="bi bi-people-fill"></i> Project Chat
+                </p>
+            </div>
+        </div>
+        <div class="chat-status">
+            <span class="status-dot"></span>
+            <span>Active</span>
+        </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="messages-area" id="messagesArea">
+        {% for msg in messages %}
+        <div class="message-wrapper 
+                    {% if msg.sender_login_id == request.session.login_id %}own-message{% endif %}
+                    {% if msg.sender_type == 'director' and msg.sender_login_id != request.session.login_id %}director-message{% endif %}">
+            <div class="message-bubble 
+                        {% if msg.sender_type == 'director' and msg.sender_login_id != request.session.login_id %}director-bubble{% endif %}
+                        {% if msg.sender_type == 'director' and msg.sender_login_id == request.session.login_id %}own-director-bubble{% endif %}">
+                <div class="message-sender">
+                    {% if msg.sender_type == 'director' %}
+                        <i class="bi bi-crown-fill me-1" style="color: #D4AF37;"></i>
+                    {% endif %}
+                    {{ msg.sender_name }}
+                    {% if msg.sender_type == 'director' %}
+                        <span class="director-badge">Director</span>
+                    {% elif msg.sender_type == 'crew' %}
+                        <span class="crew-badge">Crew</span>
+                    {% endif %}
+                </div>
+                <div class="message-text">{{ msg.message }}</div>
+                <div class="message-time">{{ msg.created_at|date:"h:i A" }}</div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-messages">
+            <i class="bi bi-chat-dots"></i>
+            <h4>No messages yet</h4>
+            <p>Start the conversation with your crew members</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-input-area">
+        <form id="messageForm" method="post" action="{% url 'director:send_chat_message' project.id %}">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="message" id="messageInput" class="form-control" 
+                       placeholder="Type your message..." required autocomplete="off">
+                <button type="submit" class="send-btn">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    height: calc(100vh - 70px);
+    display: flex;
+    flex-direction: column;
+    background: #0A0A0A;
+    color: #FFF;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Chat Header */
+.chat-header {
+    background: #151515;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: #D4AF37;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.back-btn:hover {
+    background: #D4AF37;
+    color: #0A0A0A;
+    transform: translateX(-3px);
+}
+
+.chat-info h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #D4AF37;
+    margin: 0 0 5px;
+    font-family: 'Playfair Display', serif;
+}
+
+.chat-meta {
+    color: #999;
+    font-size: 12px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.chat-meta i {
+    color: #D4AF37;
+}
+
+.chat-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #28A745;
+    font-size: 14px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #28A745;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Messages Area */
+.messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message-wrapper {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.message-wrapper.own-message {
+    justify-content: flex-end;
+}
+
+/* Director Message Styling */
+.director-message {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.director-bubble {
+    background: rgba(212, 175, 55, 0.15) !important;
+    border: 1px solid #D4AF37 !important;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    position: relative;
+}
+
+.director-bubble::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(135deg, #D4AF37, #FFD700, #D4AF37);
+    border-radius: 14px;
+    opacity: 0.3;
+    z-index: -1;
+    animation: directorGlow 2s ease-in-out infinite;
+}
+
+@keyframes directorGlow {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.6; }
+}
+
+.own-director-bubble {
+    background: rgba(212, 175, 55, 0.25) !important;
+    border: 1px solid #D4AF37 !important;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+}
+
+.message-bubble {
+    max-width: 70%;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    padding: 12px 15px;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.own-message .message-bubble {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+.message-sender {
+    color: #D4AF37;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.director-badge {
+    background: #D4AF37;
+    color: #0A0A0A;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.crew-badge {
+    background: #17a2b8;
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.message-text {
+    color: #FFF;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 5px;
+    word-wrap: break-word;
+}
+
+.message-time {
+    color: #666;
+    font-size: 10px;
+    text-align: right;
+}
+
+/* No Messages */
+.no-messages {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.no-messages i {
+    font-size: 60px;
+    color: #D4AF37;
+    opacity: 0.3;
+    margin-bottom: 20px;
+}
+
+.no-messages h4 {
+    color: #FFF;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.no-messages p {
+    color: #999;
+    font-size: 14px;
+}
+
+/* Message Input */
+.message-input-area {
+    background: #151515;
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 20px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.message-input-area input {
+    flex: 1;
+    padding: 12px 15px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 8px;
+    color: #FFF;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.message-input-area input:focus {
+    outline: none;
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.send-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #D4AF37 0%, #996515 100%);
+    border: none;
+    color: #0A0A0A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.send-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+}
+
+/* Scrollbar */
+.messages-area::-webkit-scrollbar {
+    width: 4px;
+}
+
+.messages-area::-webkit-scrollbar-track {
+    background: #1E1E1E;
+}
+
+.messages-area::-webkit-scrollbar-thumb {
+    background: #D4AF37;
+    border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .message-bubble {
+        max-width: 85%;
+    }
+    
+    .chat-header {
+        padding: 10px 15px;
+    }
+    
+    .chat-info h2 {
+        font-size: 18px;
+    }
+    
+    .back-btn {
+        width: 35px;
+        height: 35px;
+    }
+}
+</style>
+
+<script>
+// Auto-scroll to bottom on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const messagesArea = document.getElementById('messagesArea');
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+});
+
+// Handle form submission via AJAX
+document.getElementById('messageForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    const formData = new FormData(form);
+    
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Clear input
+            input.value = '';
+            
+            // Remove no messages if present
+            const noMessages = document.querySelector('.no-messages');
+            if (noMessages) noMessages.remove();
+            
+            // Add new message to UI
+            const messagesArea = document.getElementById('messagesArea');
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = 'message-wrapper own-message';
+            
+            // Check if sender is director (you are the director)
+            const isDirector = data.message.sender_type === 'director';
+            const bubbleClass = isDirector ? 'own-director-bubble' : '';
+            
+            messageWrapper.innerHTML = `
+                <div class="message-bubble ${bubbleClass}">
+                    <div class="message-sender">
+                        ${isDirector ? '<i class="bi bi-crown-fill me-1" style="color: #D4AF37;"></i>' : ''}
+                        ${data.message.sender_name}
+                        ${isDirector ? '<span class="director-badge">Director</span>' : '<span class="crew-badge">Crew</span>'}
+                    </div>
+                    <div class="message-text">${data.message.text}</div>
+                    <div class="message-time">${data.message.created_at}</div>
+                </div>
+            `;
+            messagesArea.appendChild(messageWrapper);
+            
+            // Scroll to bottom
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to send message. Please try again.');
+    });
+});
+
+// Enter key to send
+document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('messageForm').requestSubmit();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "crewbase.html" %}
+{% load static %}
+
+{% block title %}Crew Profile | MovieMatrix{% endblock %}
+
+{% block content %}
+<div class="dashboard-card">
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="card shadow-lg border-0">
+        <div class="card-body bg-dark text-light p-4">
+
+          <!-- PROFILE HEADER -->
+          <div class="d-flex align-items-center mb-4">
+
+            <!-- PROFILE IMAGE + CAMERA -->
+            <div class="position-relative me-4 text-center">
+
+              {% if crew_user.profile_image %}
+                <img src="{{ crew_user.profile_image.url }}"
+                     class="rounded-circle border border-warning"
+                     width="120" height="120"
+                     style="object-fit:cover;">
+              {% else %}
+                <img src="{% static 'img/default-user.png' %}"
+                     class="rounded-circle border border-warning"
+                     width="120" height="120">
+              {% endif %}
+
+              <!-- CAMERA ICON -->
+              <label for="profileImageInput"
+                     class="position-absolute bottom-0 end-0 bg-warning rounded-circle p-2"
+                     style="cursor:pointer;">
+                <i class="bi bi-camera-fill text-dark"></i>
+              </label>
+
+            </div>
+
+            <div>
+              <h4 class="mb-1 text-warning">{{ crew_user.name }}</h4>
+              <p class="mb-0 text-muted">{% if crew_user.crew_role %}{{ crew_user.crew_role.role_name }}{% else %}Crew Member{% endif %}</p>
+            </div>
+          </div>
+
+          <!-- MESSAGES -->
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <!-- EDIT PROFILE FORM -->
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- HIDDEN IMAGE INPUT -->
+            <input type="file" name="profile_image" id="profileImageInput" hidden>
+
+            <div class="row g-3">
+
+              <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ crew_user.name }}">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" value="{{ crew_user.email }}" readonly>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ crew_user.phone }}">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Experience (Years)</label>
+                <input type="number" name="experience_years" class="form-control" value="{{ crew_user.experience_years }}">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" value="{{ crew_user.address }}">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Crew Role</label>
+                <select name="crew_role" class="form-select">
+                  <option value="">-- Select Role --</option>
+                  {% for role in roles %}
+                    <option value="{{ role.id }}" {% if crew_user.crew_role and crew_user.crew_role.id == role.id %}selected{% endif %}>
+                      {{ role.role_name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Skills</label>
+                <input type="text" name="skills" class="form-control" value="{{ crew_user.skills }}">
+              </div>
+
+            </div>
+
+            <div class="text-end mt-4">
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-save"></i> Update Profile
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

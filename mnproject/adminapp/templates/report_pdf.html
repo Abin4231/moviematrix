@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial; }
+        h2 { text-align:center; }
+        table { width:100%; border-collapse: collapse; margin-top:10px; }
+        table, th, td { border:1px solid black; padding:8px; }
+    </style>
+</head>
+<body>
+
+<h2>Admin Report</h2>
+
+<h3>Directors</h3>
+<p>Total: {{ total_directors }}</p>
+<p>Approved: {{ approved_directors }}</p>
+<p>Pending: {{ pending_directors }}</p>
+
+<h3>Projects</h3>
+<p>Total: {{ total_projects }}</p>
+<p>Active: {{ approved_projects }}</p>
+<p>Pending: {{ pending_projects }}</p>
+
+<h3>Complaints</h3>
+<p>Total: {{ total_complaints }}</p>
+<p>Pending: {{ pending_complaints }}</p>
+<p>In Progress: {{ in_progress_complaints }}</p>
+<p>Resolved: {{ resolved_complaints }}</p>
+
+<h3>Crew by Role</h3>
+<table>
+<tr><th>Role</th><th>Count</th></tr>
+{% for c in crew_by_role %}
+<tr>
+<td>{{ c.crew_role__role_name }}</td>
+<td>{{ c.count }}</td>
+</tr>
+{% endfor %}
+</table>
+
+</body>
+</html>

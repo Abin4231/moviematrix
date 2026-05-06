@@ -1,0 +1,406 @@
+{% extends 'crewbase.html' %}
+{% load static %}
+
+{% block title %}Available Projects{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div class="position-fixed top-0 end-0 p-3" style="z-index:1056;">
+  {% for message in messages %}
+    <div class="alert alert-success alert-dismissible fade show shadow">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="dashboard-card">
+
+<center><h3>AVAILABLE PROJECTS</h3></center>
+
+<div class="row mt-3">
+
+{% for item in project_data %}
+<div class="col-md-6 col-lg-4 mb-4">
+
+<div class="card h-100" style="border:1px solid #444;border-radius:10px;">
+
+{% if item.project.project_image %}
+<img src="{{ item.project.project_image.url }}"
+     class="card-img-top"
+     style="height:180px;object-fit:cover;">
+{% endif %}
+
+<div class="card-header bg-dark">
+<h5 class="text-warning mb-0">{{ item.project.title }}</h5>
+</div>
+
+<div class="card-body bg-secondary text-white">
+
+<p>
+<strong>Genre:</strong> {{ item.project.genre }} <br>
+<strong>Status:</strong> {{ item.project.status|title }} <br>
+<strong>Created:</strong> {{ item.project.created_at|date:"M d, Y" }}
+</p>
+
+<p>{{ item.project.description|truncatechars:80 }}</p>
+
+<h6 class="text-warning">Required Roles:</h6>
+
+<ul class="list-unstyled">
+{% for req in item.requirements %}
+<li class="mb-2">
+<span class="badge bg-warning text-dark">{{ req.role_required }}</span>
+
+{% if req.status == "closed" %}
+  <span class="badge bg-danger ms-1">Closed hiring</span>
+{% elif req.role_required == crew_role %}
+  <span class="badge bg-success ms-1">Available</span>
+{% endif %}
+
+</li>
+{% endfor %}
+</ul>
+
+</div>
+
+<div class="card-footer bg-dark text-center">
+  <!-- Chat Button - Only show if crew member is approved for this project -->
+  {% if item.project.id in approved_project_ids %}
+  <button class="btn btn-sm btn-outline-warning me-1" 
+          onclick="openCrewChat({{ item.project.id }})"
+          title="Open Project Chat">
+    <i class="bi bi-chat-dots-fill"></i> Chat
+  </button>
+  {% endif %}
+  
+  <button class="btn btn-sm btn-outline-info"
+          data-bs-toggle="modal"
+          data-bs-target="#projectModal{{ item.project.id }}">
+    View
+  </button>
+</div>
+
+</div>
+</div>
+{% empty %}
+<div class="col-12 text-center py-5">
+  <i class="bi bi-film" style="font-size: 48px; color: #6c757d;"></i>
+  <h4 class="mt-3 text-muted">No active projects available</h4>
+  <p class="text-muted">Check back later for new projects</p>
+</div>
+{% endfor %}
+
+</div>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+{% for item in project_data %}
+<div class="modal fade" id="projectModal{{ item.project.id }}" tabindex="-1">
+<div class="modal-dialog modal-md">
+
+<div class="modal-content bg-dark text-white">
+
+<div class="modal-header border-secondary">
+<h5 class="modal-title text-warning">{{ item.project.title }}</h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+<div class="row align-items-center">
+
+{% if item.project.project_image %}
+<div class="col-md-4 text-center">
+<img src="{{ item.project.project_image.url }}"
+     style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;">
+</div>
+{% endif %}
+
+<div class="col-md-8">
+
+<p><strong class="text-warning">Genre:</strong> {{ item.project.genre }}</p>
+<p><strong class="text-warning">Created:</strong> {{ item.project.created_at|date:"M d, Y" }}</p>
+<p><strong class="text-warning">Status:</strong> 
+  <span class="badge {% if item.project.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+    {{ item.project.status|title }}
+  </span>
+</p>
+
+</div>
+</div>
+
+<hr class="border-secondary">
+
+<p>
+<strong class="text-warning">Description:</strong><br>
+{{ item.project.description }}
+</p>
+
+<hr class="border-secondary">
+
+<h6 class="text-warning mt-2">Required Crew Roles</h6>
+
+<ul class="list-group">
+{% for req in item.requirements %}
+<li class="list-group-item bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
+
+<div>
+  <i class="bi bi-person-badge me-2 text-warning"></i>
+  <span>{{ req.role_required }}</span>
+  <small class="text-muted ms-2">(x{{ req.count_required }})</small>
+</div>
+
+{% if req.status == "closed" %}
+  <span class="badge bg-danger">Closed hiring</span>
+{% elif req.role_required == crew_role %}
+  <a href="{% url 'crewapp:send_request' item.project.id %}" class="btn btn-sm btn-success">
+    <i class="bi bi-send me-1"></i>Request
+  </a>
+{% else %}
+  <span class="badge bg-secondary">Not your role</span>
+{% endif %}
+
+</li>
+{% empty %}
+<li class="list-group-item bg-dark text-white border-secondary text-center">
+  <i class="bi bi-exclamation-circle me-2"></i>
+  No roles specified for this project
+</li>
+{% endfor %}
+</ul>
+
+</div>
+
+<div class="modal-footer border-secondary">
+<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+
+</div>
+</div>
+</div>
+{% endfor %}
+
+<!-- JavaScript for Chat Functionality -->
+<script>
+function openCrewChat(projectId) {
+    window.location.href = `/crew/project/${projectId}/chat/`;
+}
+</script>
+
+<style>
+.dashboard-card {
+  background: #151515;
+  border-radius: 15px;
+  padding: 25px;
+  margin: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dashboard-card h3 {
+  color: #D4AF37;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+  display: inline-block;
+}
+
+.card {
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid rgba(212, 175, 55, 0.2) !important;
+  background: #1a1a1a !important;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.15) !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+}
+
+.card-header.bg-dark {
+  background: #1a1a1a !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2) !important;
+}
+
+.card-body.bg-secondary {
+  background: #1a1a1a !important;
+}
+
+.card-footer.bg-dark {
+  background: #1a1a1a !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.2) !important;
+}
+
+.text-warning {
+  color: #D4AF37 !important;
+}
+
+.badge.bg-warning {
+  background: rgba(212, 175, 55, 0.2) !important;
+  color: #D4AF37 !important;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  padding: 5px 10px;
+  font-weight: 500;
+}
+
+.badge.bg-success {
+  background: rgba(40, 167, 69, 0.2) !important;
+  color: #28a745 !important;
+  border: 1px solid rgba(40, 167, 69, 0.3);
+  font-weight: 500;
+}
+
+.badge.bg-danger {
+  background: rgba(220, 53, 69, 0.2) !important;
+  color: #dc3545 !important;
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  font-weight: 500;
+}
+
+.badge.bg-secondary {
+  background: rgba(108, 117, 125, 0.2) !important;
+  color: #6c757d !important;
+  border: 1px solid rgba(108, 117, 125, 0.3);
+  font-weight: 500;
+}
+
+.btn-outline-info {
+  color: #17a2b8;
+  border-color: rgba(23, 162, 184, 0.3);
+  transition: all 0.3s;
+  font-size: 13px;
+  padding: 5px 15px;
+}
+
+.btn-outline-info:hover {
+  background: #17a2b8;
+  border-color: #17a2b8;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.btn-outline-warning {
+  color: #D4AF37;
+  border-color: rgba(212, 175, 55, 0.3);
+  transition: all 0.3s;
+  font-size: 13px;
+  padding: 5px 15px;
+}
+
+.btn-outline-warning:hover {
+  background: #D4AF37;
+  border-color: #D4AF37;
+  color: #0A0A0A;
+  transform: translateY(-2px);
+}
+
+.btn-success {
+  background: rgba(40, 167, 69, 0.2);
+  border: 1px solid rgba(40, 167, 69, 0.3);
+  color: #28a745;
+  transition: all 0.3s;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+.btn-success:hover {
+  background: #28a745;
+  border-color: #28a745;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.modal-content.bg-dark {
+  background: #1a1a1a !important;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.modal-header.border-secondary {
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.modal-footer.border-secondary {
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.list-group-item.bg-dark {
+  background: #1a1a1a !important;
+  border-color: rgba(212, 175, 55, 0.2) !important;
+  transition: background 0.3s;
+  padding: 12px 15px;
+}
+
+.list-group-item.bg-dark:hover {
+  background: #202020 !important;
+}
+
+.btn-close-white {
+  filter: invert(1) brightness(200%);
+}
+
+hr.border-secondary {
+  border-color: rgba(212, 175, 55, 0.2) !important;
+  margin: 15px 0;
+}
+
+/* Animation for messages */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.alert {
+  animation: slideIn 0.3s ease-out;
+  min-width: 300px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-card {
+    padding: 15px;
+    margin: 10px;
+  }
+  
+  .dashboard-card h3 {
+    font-size: 24px;
+  }
+  
+  .modal-dialog {
+    margin: 10px;
+  }
+  
+  .alert {
+    min-width: auto;
+    width: 90%;
+  }
+
+  .card-footer .btn {
+    display: block;
+    width: 100%;
+    margin: 5px 0 !important;
+  }
+}
+
+/* Icon styling */
+.bi {
+  vertical-align: middle;
+}
+
+/* Empty state styling */
+.text-muted i {
+  opacity: 0.5;
+}
+</style>
+
+{% endblock %}

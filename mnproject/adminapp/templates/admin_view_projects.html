@@ -1,0 +1,573 @@
+{% extends 'adminbase.html' %}
+
+{% block title %}Project Approvals | Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* Header Section */
+.header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.header-section h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #0F172A;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-section h2 i {
+  color: #B45309;
+  font-size: 2rem;
+}
+
+/* Filter Dropdown */
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.filter-group label {
+  font-weight: 500;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.filter-select {
+  padding: 0.6rem 2rem 0.6rem 1rem;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #1E293B;
+  background: white;
+  cursor: pointer;
+  outline: none;
+  min-width: 180px;
+  font-weight: 500;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+}
+
+.filter-select:hover {
+  border-color: #B45309;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border: 1px solid #E2E8F0;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  background: #FFFBEB;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #B45309;
+  font-size: 1.4rem;
+}
+
+.stat-info h4 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #64748B;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.stat-info p {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #0F172A;
+  line-height: 1;
+}
+
+/* Projects Grid */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Project Card */
+.project-card {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  transition: all 0.2s ease;
+  animation: slideUp 0.4s ease forwards;
+  animation-delay: calc(var(--card-index) * 0.05s);
+  opacity: 0;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.project-card:hover {
+  border-color: #B45309;
+  box-shadow: 0 12px 24px -8px rgba(180, 83, 9, 0.15);
+}
+
+/* Card Image */
+.card-image {
+  height: 160px;
+  position: relative;
+  background: #1E293B;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.7) 100%);
+}
+
+/* Status Badge */
+.status-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 0.4rem 1rem;
+  border-radius: 30px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: white;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.status-badge.pending {
+  color: #B45309;
+  background: #FFFBEB;
+}
+
+.status-badge.active {
+  color: #065F46;
+  background: #ECFDF5;
+}
+
+/* Genre Tag */
+.genre-tag {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 0.3rem 1rem;
+  background: rgba(255,255,255,0.95);
+  border-radius: 30px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #1E293B;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  backdrop-filter: blur(4px);
+}
+
+.genre-tag i {
+  color: #B45309;
+  font-size: 0.7rem;
+}
+
+/* Card Content */
+.card-content {
+  padding: 1.2rem;
+}
+
+/* Title */
+.project-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #0F172A;
+  margin-bottom: 0.5rem;
+}
+
+/* Description */
+.project-desc {
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Director Info */
+.director-info {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+  border-top: 1px dashed #E2E8F0;
+  border-bottom: 1px dashed #E2E8F0;
+  margin-bottom: 1rem;
+}
+
+.director-avatar {
+  width: 36px;
+  height: 36px;
+  background: #F1F5F9;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  font-size: 1rem;
+}
+
+.director-details {
+  flex: 1;
+}
+
+.director-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0F172A;
+  margin-bottom: 0.2rem;
+}
+
+.director-email {
+  font-size: 0.75rem;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.director-email i {
+  color: #B45309;
+  font-size: 0.7rem;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.btn {
+  flex: 1;
+  padding: 0.7rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.btn-approve {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #A7F3D0;
+}
+
+.btn-approve:hover {
+  background: #065F46;
+  color: white;
+  border-color: #065F46;
+}
+
+.btn-reset {
+  background: #FFFBEB;
+  color: #B45309;
+  border-color: #FDE68A;
+}
+
+.btn-reset:hover {
+  background: #B45309;
+  color: white;
+  border-color: #B45309;
+}
+
+.btn i {
+  font-size: 0.8rem;
+}
+
+/* Empty State */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 4rem;
+  background: white;
+  border-radius: 20px;
+  border: 2px dashed #E2E8F0;
+}
+
+.empty-state i {
+  font-size: 3rem;
+  color: #B45309;
+  opacity: 0.3;
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  color: #64748B;
+  font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+  
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .filter-group {
+    width: 100%;
+  }
+  
+  .filter-select {
+    width: 100%;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Header -->
+  <div class="header-section">
+    <h2>
+      <i class="bi bi-clipboard-check"></i>
+      Manage Projects
+    </h2>
+    
+    <div class="filter-group">
+      <label>Filter by:</label>
+      <select name="status" onchange="this.form.submit()" class="filter-select" form="filterForm">
+        <option value="">All Projects</option>
+        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>⏳ Pending</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>✓ Approved</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-folder"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Total</h4>
+        <p>{{ projects|length }}</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-hourglass"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Pending</h4>
+        <p>{{ pending_count }}</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-check-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Approved</h4>
+        <p>{{ approved_count }}</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-person"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Directors</h4>
+        <p>{{ unique_directors }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Form -->
+  <form method="get" id="filterForm"></form>
+
+  <!-- Projects Grid -->
+  <div class="projects-grid">
+    {% for proj in projects %}
+    <div class="project-card" style="--card-index: {{ forloop.counter0 }}">
+      
+      <!-- Card Image -->
+      <div class="card-image">
+        {% if proj.project_image %}
+          <img src="{{ proj.project_image.url }}" alt="{{ proj.title }}">
+        {% else %}
+          <div style="width:100%; height:100%; background: linear-gradient(145deg, #1E293B, #0F172A);"></div>
+        {% endif %}
+        <div class="image-overlay"></div>
+        
+        <!-- Status Badge -->
+        <div class="status-badge {{ proj.status }}">
+          <i class="bi {% if proj.status == 'active' %}bi-check-circle-fill{% else %}bi-hourglass-split{% endif %}"></i>
+          {{ proj.status|title }}
+        </div>
+        
+        <!-- Genre Tag -->
+        <div class="genre-tag">
+          <i class="bi bi-tag"></i>
+          {{ proj.genre }}
+        </div>
+      </div>
+
+      <!-- Card Content -->
+      <div class="card-content">
+        <h3 class="project-title">{{ proj.title }}</h3>
+        <p class="project-desc">{{ proj.description|truncatechars:90 }}</p>
+        
+        <!-- Director Info -->
+        <div class="director-info">
+          <div class="director-avatar">
+            <i class="bi bi-person"></i>
+          </div>
+          <div class="director-details">
+            <div class="director-name">{{ proj.director_id.name }}</div>
+            <div class="director-email">
+              <i class="bi bi-envelope"></i>
+              {{ proj.director_id.email|truncatechars:25 }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          {% if proj.status != "active" %}
+          <form method="post" action="{% url 'adminapp:update_project_status' %}" style="flex: 1;">
+            {% csrf_token %}
+            <input type="hidden" name="project_id" value="{{ proj.id }}">
+            <input type="hidden" name="action" value="approve">
+            <button type="submit" class="btn btn-approve" onclick="return confirm('Approve this project?')">
+              <i class="bi bi-check-lg"></i>
+              Approve
+            </button>
+          </form>
+          {% endif %}
+
+          {% if proj.status != "pending" %}
+          <form method="post" action="{% url 'adminapp:update_project_status' %}" style="flex: 1;">
+            {% csrf_token %}
+            <input type="hidden" name="project_id" value="{{ proj.id }}">
+            <input type="hidden" name="action" value="pending">
+            <button type="submit" class="btn btn-reset" onclick="return confirm('Reset to pending?')">
+              <i class="bi bi-arrow-repeat"></i>
+              Reset
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>No projects to display</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<script>
+// Pass counts to template (calculate these in your view)
+document.addEventListener('DOMContentLoaded', function() {
+  // You can add any additional JavaScript here
+});
+</script>
+{% endblock %}

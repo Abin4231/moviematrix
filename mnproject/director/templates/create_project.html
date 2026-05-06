@@ -1,0 +1,1617 @@
+{% extends 'director_base.html' %}
+{% load static %}
+
+{% block title %}Create Project | MovieMatrix{% endblock %}
+
+{% block content %}
+
+{% if show_success %}
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1056;">
+  <div class="premium-toast animate-slide-in">
+    <div class="toast-icon">
+      <i class="bi bi-check-circle-fill"></i>
+    </div>
+    <div class="toast-content">
+      <strong>Success!</strong>
+      <span>Project created successfully</span>
+    </div>
+    <div class="toast-progress"></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="project-dashboard">
+
+  <!-- Header with Animation -->
+  <div class="dashboard-header animate-fade-in">
+    <div class="header-glow"></div>
+    <h1 class="page-title">
+      <i class="bi bi-camera-reels"></i>
+      Create New Project
+    </h1>
+    <div class="title-underline"></div>
+    <p class="page-subtitle">Bring your cinematic vision to life</p>
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="form-card-wrapper animate-slide-up">
+    <div class="premium-card">
+      <!-- Gold Accent Lines -->
+      <div class="gold-accent top"></div>
+      <div class="gold-accent bottom"></div>
+      
+      <!-- Corner Decorations -->
+      <div class="corner top-left"></div>
+      <div class="corner top-right"></div>
+      <div class="corner bottom-left"></div>
+      <div class="corner bottom-right"></div>
+
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="header-icon">
+          <i class="bi bi-pencil-square"></i>
+        </div>
+        <div class="header-text">
+          <h3>Project Details</h3>
+          <p>Fill in the information below</p>
+        </div>
+      </div>
+
+      <!-- Card Body -->
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" id="projectForm">
+          {% csrf_token %}
+
+          <!-- Title Field with Animation -->
+          <div class="form-group animate-field">
+            <div class="field-label">
+              <i class="bi bi-type"></i>
+              <span>Project Title</span>
+              <span class="required">*</span>
+            </div>
+            <div class="field-wrapper">
+              <input type="text" name="title" class="form-input" placeholder="e.g., The Last Journey" required>
+              <div class="input-border"></div>
+              <div class="input-glow"></div>
+            </div>
+          </div>
+
+          <!-- Genre Field with Animation -->
+          <div class="form-group animate-field">
+            <div class="field-label">
+              <i class="bi bi-tag"></i>
+              <span>Genre</span>
+              <span class="required">*</span>
+            </div>
+            <div class="field-wrapper">
+              <input type="text" name="genre" class="form-input" placeholder="e.g., Drama, Action" required>
+              <div class="input-border"></div>
+              <div class="input-glow"></div>
+            </div>
+          </div>
+
+          <!-- Description Field with Animation -->
+          <div class="form-group animate-field">
+            <div class="field-label">
+              <i class="bi bi-file-text"></i>
+              <span>Description</span>
+              <span class="required">*</span>
+            </div>
+            <div class="field-wrapper">
+              <textarea name="description" class="form-input" rows="2" placeholder="Brief description..." required></textarea>
+              <div class="input-border"></div>
+              <div class="input-glow"></div>
+            </div>
+          </div>
+
+          <!-- Image Upload with Animation -->
+          <div class="form-group animate-field">
+            <div class="field-label">
+              <i class="bi bi-image"></i>
+              <span>Project Image</span>
+            </div>
+            <div class="upload-wrapper">
+              <input type="file" name="project_image" id="projectImage" class="file-input" accept="image/*">
+              <label for="projectImage" class="upload-label">
+                <div class="upload-icon">
+                  <i class="bi bi-cloud-arrow-up"></i>
+                </div>
+                <div class="upload-text">
+                  <span class="primary">Choose image</span>
+                  <span class="secondary">PNG, JPG up to 5MB</span>
+                </div>
+              </label>
+              <div class="file-preview" id="filePreview"></div>
+            </div>
+          </div>
+
+          <!-- Crew Requirements Section -->
+          <div class="crew-section animate-field">
+            <div class="section-header">
+              <div class="header-left">
+                <i class="bi bi-people"></i>
+                <span>Crew Requirements</span>
+              </div>
+              <div class="header-right">
+                <span class="badge" id="crewCount">0 roles</span>
+              </div>
+            </div>
+
+            <div id="crew-wrapper" class="crew-list">
+              <div class="crew-row animate-row" data-index="0">
+                <div class="row-content">
+                  <div class="role-select">
+                    <select name="role_required[]" class="form-input" required>
+                      <option value="">Select Role</option>
+                      {% for role in crew_roles %}
+                      <option value="{{ role.role_name }}">{{ role.role_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="role-count">
+                    <input type="number" name="count_required[]" class="form-input" min="1" placeholder="Count" required>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn-remove" onclick="removeCrew(this)" style="display: none;">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn-add" onclick="addCrew()">
+              <i class="bi bi-plus-circle"></i>
+              <span>Add Role</span>
+            </button>
+          </div>
+
+          <!-- Form Actions -->
+          <div class="form-actions">
+            <button type="reset" class="btn-reset" onclick="resetForm()">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              Reset
+            </button>
+            <button type="submit" class="btn-submit">
+              <span class="btn-text">Post Project</span>
+              <i class="bi bi-upload"></i>
+              <div class="btn-glow"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Existing Projects Section - NEW PREMIUM STYLE -->
+  {% if existing_projects %}
+  <div class="premium-projects-section animate-fade-in">
+    <div class="section-header-premium">
+      <div class="header-left-premium">
+        <i class="bi bi-film"></i>
+        <h2>Your Cinematic Collection</h2>
+      </div>
+      <div class="header-right-premium">
+        <span class="project-count-premium">{{ existing_projects|length }} Projects</span>
+      </div>
+    </div>
+
+    <div class="premium-projects-grid">
+      {% for proj in existing_projects %}
+      <div class="premium-project-card" style="--card-index: {{ forloop.counter0 }}">
+        <!-- Card Glow Effect -->
+        <div class="card-glow"></div>
+        
+        <!-- Card Inner -->
+        <div class="card-inner">
+          
+          <!-- Image Section -->
+          <div class="card-image-section">
+            {% if proj.project_image %}
+            <img src="{{ proj.project_image.url }}" alt="{{ proj.title }}" class="project-image-premium">
+            {% else %}
+            <div class="project-image-placeholder">
+              <i class="bi bi-camera-reels"></i>
+              <span>No Image</span>
+            </div>
+            {% endif %}
+            
+            <!-- Status Ribbon -->
+            <div class="status-ribbon {{ proj.status }}">
+              <div class="ribbon-content">
+                <i class="bi {% if proj.status == 'active' %}bi-play-fill{% else %}bi-pause-fill{% endif %}"></i>
+                <span>{{ proj.status|title }}</span>
+              </div>
+            </div>
+            
+            <!-- Genre Tag -->
+            <div class="genre-tag">
+              <i class="bi bi-tag-fill"></i>
+              <span>{{ proj.genre }}</span>
+            </div>
+          </div>
+
+          <!-- Content Section -->
+          <div class="card-content-section">
+            <h3 class="project-title-premium">{{ proj.title }}</h3>
+            <p class="project-description-premium">{{ proj.description|truncatechars:100 }}</p>
+            
+            <!-- Date -->
+            <div class="project-date">
+              <i class="bi bi-calendar-check"></i>
+              <span>Created {{ proj.created_at|date:"M d, Y" }}</span>
+            </div>
+
+            <!-- Crew Requirements - Enhanced -->
+            <div class="crew-requirements-premium">
+              <div class="crew-header">
+                <i class="bi bi-people-fill"></i>
+                <span>Crew Required</span>
+              </div>
+              <div class="crew-badges-premium">
+                {% for req in proj.projectrequirements_set.all %}
+                <div class="crew-badge">
+                  <span class="crew-role">{{ req.role_required }}</span>
+                  <span class="crew-count">×{{ req.count_required }}</span>
+                </div>
+                {% empty %}
+                <div class="no-crew">No roles specified</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Action Buttons - Now with Chat button -->
+            <div class="action-buttons-premium">
+              <a href="{% url 'director:edit_project' proj.id %}" class="action-btn-premium edit-btn" title="Edit Project">
+                <i class="bi bi-pencil-square"></i>
+                <span>Edit</span>
+              </a>
+              
+              <!-- Chat Button - New -->
+              <button type="button" class="action-btn-premium chat-btn" title="Start Project Chat" 
+                      onclick="startProjectChat({{ proj.id }})">
+                <i class="bi bi-chat-dots-fill"></i>
+                <span>Chat</span>
+              </button>
+              
+              <a href="{% url 'director:delete_project' proj.id %}" class="action-btn-premium delete-btn" title="Delete Project"
+                 onclick="return confirm('Are you sure you want to delete this project?');">
+                <i class="bi bi-trash3"></i>
+                <span>Delete</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Styles - Keep your existing styles and add these new ones for chat button -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* Your existing styles remain exactly the same */
+.project-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0A0A0A 0%, #151515 100%);
+  padding: 30px 20px;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background Effects */
+.project-dashboard::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.03) 0%, transparent 70%);
+  animation: bgPulse 10s ease-in-out infinite;
+}
+
+@keyframes bgPulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+/* Header Styles */
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 25px;
+  position: relative;
+}
+
+.header-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+  filter: blur(30px);
+  animation: headerGlow 4s ease-in-out infinite;
+}
+
+@keyframes headerGlow {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #D4AF37;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+}
+
+.page-title i {
+  font-size: 28px;
+  animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.title-underline {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #D4AF37, #FFD700, #D4AF37, transparent);
+  margin: 8px auto;
+  animation: underlineExpand 1s ease-out;
+}
+
+@keyframes underlineExpand {
+  0% { width: 0; opacity: 0; }
+  100% { width: 60px; opacity: 1; }
+}
+
+.page-subtitle {
+  color: #999;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  margin: 3px 0 0;
+}
+
+/* Form Card */
+.form-card-wrapper {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.premium-card {
+  background: rgba(20, 20, 20, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Gold Accents */
+.gold-accent {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #D4AF37, #FFD700, #D4AF37, transparent);
+  animation: accentShimmer 3s linear infinite;
+}
+
+.gold-accent.top {
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.gold-accent.bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+@keyframes accentShimmer {
+  0% { opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+/* Corner Decorations */
+.corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid rgba(212, 175, 55, 0.2);
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.premium-card:hover .corner {
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+.corner.top-left {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.corner.top-right {
+  top: 8px;
+  right: 8px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.corner.bottom-left {
+  bottom: 8px;
+  left: 8px;
+  border-right: none;
+  border-top: none;
+}
+
+.corner.bottom-right {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Card Header */
+.card-header {
+  padding: 18px 20px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(212, 175, 55, 0.1);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.header-icon i {
+  font-size: 20px;
+  color: #D4AF37;
+}
+
+.header-text h3 {
+  color: #FFF;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+.header-text p {
+  color: #999;
+  font-size: 12px;
+  margin: 0;
+}
+
+/* Card Body */
+.card-body {
+  padding: 18px 20px 20px;
+}
+
+/* Form Groups */
+.form-group {
+  margin-bottom: 15px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #D4AF37;
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.field-label i {
+  font-size: 12px;
+}
+
+.field-label span {
+  color: #CCC;
+}
+
+.field-label .required {
+  color: #D4AF37;
+  font-size: 11px;
+}
+
+.field-wrapper {
+  position: relative;
+}
+
+.form-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: #1A1A1A;
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 8px;
+  color: #FFF;
+  font-size: 13px;
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #D4AF37;
+  background: #202020;
+}
+
+.form-input::placeholder {
+  color: #666;
+  font-size: 12px;
+}
+
+.input-border {
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  right: 6px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  border-radius: 2px;
+  z-index: 2;
+}
+
+.form-input:focus ~ .input-border {
+  transform: scaleX(1);
+}
+
+.input-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at center, rgba(212, 175, 55, 0.1), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.form-input:focus ~ .input-glow {
+  opacity: 1;
+}
+
+/* Upload Field */
+.upload-wrapper {
+  position: relative;
+}
+
+.file-input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.upload-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  background: #1A1A1A;
+  border: 1px dashed rgba(212, 175, 55, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.upload-label:hover {
+  border-color: #D4AF37;
+  background: #202020;
+}
+
+.upload-icon i {
+  font-size: 20px;
+  color: #D4AF37;
+}
+
+.upload-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.upload-text .primary {
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.upload-text .secondary {
+  color: #999;
+  font-size: 10px;
+}
+
+.file-preview {
+  margin-top: 8px;
+  max-width: 80px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: none;
+}
+
+.file-preview img {
+  width: 100%;
+  height: auto;
+}
+
+/* Crew Section */
+.crew-section {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #D4AF37;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.header-left i {
+  font-size: 14px;
+}
+
+.header-right .badge {
+  background: rgba(212, 175, 55, 0.1);
+  color: #D4AF37;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.crew-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crew-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(212, 175, 55, 0.02);
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.crew-row:hover {
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.row-content {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.role-select {
+  flex: 2;
+}
+
+.role-count {
+  flex: 1;
+}
+
+.row-actions {
+  width: 24px;
+}
+
+.btn-remove {
+  width: 24px;
+  height: 24px;
+  background: rgba(220, 53, 69, 0.1);
+  border: 1px solid rgba(220, 53, 69, 0.3);
+  border-radius: 5px;
+  color: #dc3545;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.btn-remove:hover {
+  background: #dc3545;
+  color: #FFF;
+}
+
+.btn-add {
+  background: transparent;
+  border: 1px dashed #D4AF37;
+  color: #D4AF37;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 12px;
+  font-size: 12px;
+  transition: all 0.3s;
+}
+
+.btn-add:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-style: solid;
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-reset {
+  flex: 1;
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #D4AF37;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 500;
+  font-size: 12px;
+  transition: all 0.3s;
+}
+
+.btn-reset:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: #D4AF37;
+}
+
+.btn-submit {
+  flex: 2;
+  background: linear-gradient(135deg, #D4AF37 0%, #996515 100%);
+  border: none;
+  color: #0A0A0A;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+}
+
+.btn-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.8), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.btn-submit:hover .btn-glow {
+  opacity: 0.2;
+  animation: btnGlow 2s linear infinite;
+}
+
+@keyframes btnGlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Toast */
+.premium-toast {
+  background: #151515;
+  border: 1px solid #D4AF37;
+  border-radius: 8px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.toast-icon {
+  background: rgba(40, 167, 69, 0.1);
+  padding: 10px;
+  border-right: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.toast-icon i {
+  color: #28A745;
+  font-size: 16px;
+}
+
+.toast-content {
+  padding: 8px 15px;
+  color: #FFF;
+}
+
+.toast-content strong {
+  display: block;
+  color: #D4AF37;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.toast-content span {
+  font-size: 11px;
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #D4AF37, #28A745);
+  animation: toastProgress 3s linear forwards;
+}
+
+@keyframes toastProgress {
+  0% { width: 100%; }
+  100% { width: 0%; }
+}
+
+/* ===== NEW PREMIUM PROJECTS SECTION STYLES ===== */
+
+.premium-projects-section {
+  max-width: 1200px;
+  margin: 60px auto 0;
+  padding: 0 20px;
+}
+
+.section-header-premium {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+  position: relative;
+}
+
+.section-header-premium::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, #D4AF37, #FFD700);
+}
+
+.header-left-premium {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-left-premium i {
+  font-size: 32px;
+  color: #D4AF37;
+  background: rgba(212, 175, 55, 0.1);
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.header-left-premium h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #FFF, #D4AF37);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+.header-right-premium .project-count-premium {
+  background: rgba(212, 175, 55, 0.15);
+  color: #D4AF37;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  letter-spacing: 0.5px;
+}
+
+.premium-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 25px;
+}
+
+.premium-project-card {
+  position: relative;
+  animation: cardFloatIn 0.6s ease-out forwards;
+  animation-delay: calc(var(--card-index) * 0.1s);
+  opacity: 0;
+}
+
+@keyframes cardFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-glow {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, #D4AF37, #FFD700, #D4AF37);
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+}
+
+.premium-project-card:hover .card-glow {
+  opacity: 0.3;
+}
+
+.card-inner {
+  position: relative;
+  background: linear-gradient(145deg, #1A1A1A, #151515);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.premium-project-card:hover .card-inner {
+  transform: translateY(-5px);
+}
+
+/* Image Section */
+.card-image-section {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.project-image-premium {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.premium-project-card:hover .project-image-premium {
+  transform: scale(1.1);
+}
+
+.project-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #222, #1A1A1A);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(212, 175, 55, 0.3);
+}
+
+.project-image-placeholder i {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.project-image-placeholder span {
+  font-size: 14px;
+  color: #666;
+}
+
+/* Status Ribbon */
+.status-ribbon {
+  position: absolute;
+  top: 15px;
+  right: -30px;
+  transform: rotate(45deg);
+  width: 120px;
+  padding: 5px 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  z-index: 2;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.status-ribbon.active {
+  background: linear-gradient(135deg, #28A745, #20C997);
+}
+
+.status-ribbon.inactive {
+  background: linear-gradient(135deg, #6C757D, #495057);
+}
+
+.ribbon-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #FFF;
+  text-transform: uppercase;
+}
+
+/* Genre Tag */
+.genre-tag {
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  padding: 6px 12px;
+  border-radius: 30px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+
+.genre-tag i {
+  color: #D4AF37;
+  font-size: 12px;
+}
+
+.genre-tag span {
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Content Section */
+.card-content-section {
+  padding: 20px;
+}
+
+.project-title-premium {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #D4AF37;
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.project-description-premium {
+  color: #AAA;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.project-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.project-date i {
+  color: #D4AF37;
+}
+
+/* Crew Requirements */
+.crew-requirements-premium {
+  background: rgba(212, 175, 55, 0.03);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.crew-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #D4AF37;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.crew-header i {
+  font-size: 16px;
+}
+
+.crew-badges-premium {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crew-badge {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.crew-badge:hover {
+  background: rgba(212, 175, 55, 0.2);
+  transform: translateY(-2px);
+}
+
+.crew-role {
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.crew-count {
+  color: #D4AF37;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 6px;
+  border-radius: 12px;
+}
+
+.no-crew {
+  color: #666;
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  width: 100%;
+  padding: 10px;
+}
+
+/* Action Buttons - Updated to accommodate 3 buttons */
+.action-buttons-premium {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn-premium {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 0;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.edit-btn {
+  background: rgba(23, 162, 184, 0.1);
+  color: #17a2b8;
+  border-color: rgba(23, 162, 184, 0.3);
+}
+
+.edit-btn:hover {
+  background: #17a2b8;
+  color: #FFF;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(23, 162, 184, 0.3);
+}
+
+/* Chat Button Styles */
+.chat-btn {
+  background: rgba(212, 175, 55, 0.1);
+  color: #D4AF37;
+  border-color: rgba(212, 175, 55, 0.3);
+  cursor: pointer;
+}
+
+.chat-btn:hover {
+  background: #D4AF37;
+  color: #0A0A0A;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+}
+
+.chat-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-btn {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+  border-color: rgba(220, 53, 69, 0.3);
+}
+
+.delete-btn:hover {
+  background: #dc3545;
+  color: #FFF;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+}
+
+/* Animations */
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.5s ease-out;
+}
+
+.animate-field {
+  animation: fadeInUp 0.5s ease-out;
+  animation-fill-mode: both;
+}
+
+.animate-field:nth-child(1) { animation-delay: 0.1s; }
+.animate-field:nth-child(2) { animation-delay: 0.15s; }
+.animate-field:nth-child(3) { animation-delay: 0.2s; }
+.animate-field:nth-child(4) { animation-delay: 0.25s; }
+
+.animate-row {
+  animation: slideInRow 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRow {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .project-dashboard {
+    padding: 15px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .form-card-wrapper {
+    max-width: 100%;
+  }
+  
+  .card-body {
+    padding: 15px;
+  }
+  
+  .premium-projects-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .row-content {
+    flex-direction: column;
+  }
+  
+  .action-buttons-premium {
+    flex-direction: column;
+  }
+  
+  .status-ribbon {
+    transform: rotate(45deg) scale(0.8);
+    right: -40px;
+  }
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+let crewCount = 1;
+
+function addCrew() {
+    const wrapper = document.getElementById("crew-wrapper");
+    const index = wrapper.children.length;
+    
+    const row = document.createElement("div");
+    row.className = "crew-row animate-row";
+    row.setAttribute('data-index', index);
+    
+    row.innerHTML = `
+      <div class="row-content">
+        <div class="role-select">
+          <select name="role_required[]" class="form-input" required>
+            <option value="">Select Role</option>
+            {% for role in crew_roles %}
+            <option value="{{ role.role_name }}">{{ role.role_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="role-count">
+          <input type="number" name="count_required[]" class="form-input" min="1" placeholder="Count" required>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn-remove" onclick="removeCrew(this)">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    `;
+    
+    wrapper.appendChild(row);
+    crewCount++;
+    updateCrewCount();
+    
+    // Show remove button on first row if multiple rows
+    if (crewCount > 1) {
+        const firstRow = wrapper.querySelector('.crew-row:first-child .btn-remove');
+        if (firstRow) firstRow.style.display = 'flex';
+    }
+}
+
+function removeCrew(btn) {
+    const row = btn.closest('.crew-row');
+    const wrapper = document.getElementById("crew-wrapper");
+    
+    row.style.animation = 'slideInRow 0.3s reverse';
+    setTimeout(() => {
+        row.remove();
+        crewCount--;
+        updateCrewCount();
+        
+        // Hide remove button on first row if only one left
+        if (crewCount === 1) {
+            const firstRow = wrapper.querySelector('.crew-row:first-child .btn-remove');
+            if (firstRow) firstRow.style.display = 'none';
+        }
+    }, 200);
+}
+
+function updateCrewCount() {
+    const countBadge = document.querySelector('.header-right .badge');
+    if (countBadge) {
+        countBadge.textContent = crewCount + (crewCount === 1 ? ' role' : ' roles');
+    }
+}
+
+// File preview
+document.getElementById('projectImage')?.addEventListener('change', function(e) {
+    const preview = document.getElementById('filePreview');
+    const file = e.target.files[0];
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+            preview.style.display = 'block';
+            
+            // Update upload label
+            const uploadLabel = document.querySelector('.upload-text .primary');
+            if (uploadLabel) {
+                uploadLabel.textContent = file.name;
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// Reset form
+function resetForm() {
+    if (confirm('Reset all form fields?')) {
+        document.getElementById('projectForm').reset();
+        
+        // Reset crew rows to single
+        const wrapper = document.getElementById("crew-wrapper");
+        wrapper.innerHTML = `
+            <div class="crew-row animate-row" data-index="0">
+                <div class="row-content">
+                    <div class="role-select">
+                        <select name="role_required[]" class="form-input" required>
+                            <option value="">Select Role</option>
+                            {% for role in crew_roles %}
+                            <option value="{{ role.role_name }}">{{ role.role_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="role-count">
+                        <input type="number" name="count_required[]" class="form-input" min="1" placeholder="Count" required>
+                    </div>
+                </div>
+                <div class="row-actions">
+                    <button type="button" class="btn-remove" onclick="removeCrew(this)" style="display: none;">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        crewCount = 1;
+        updateCrewCount();
+        
+        // Reset file preview
+        const preview = document.getElementById('filePreview');
+        preview.style.display = 'none';
+        preview.innerHTML = '';
+        
+        // Reset upload label
+        const uploadLabel = document.querySelector('.upload-text .primary');
+        if (uploadLabel) {
+            uploadLabel.textContent = 'Choose image';
+        }
+    }
+}
+
+// Start Project Chat function
+function startProjectChat(projectId) {
+    // Get the button that was clicked
+    const chatBtn = event.target.closest('.chat-btn');
+    const originalText = chatBtn.innerHTML;
+    
+    // Show loading state
+    chatBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> <span>Starting...</span>';
+    chatBtn.disabled = true;
+    
+    // Send AJAX request to create/get chat group
+    fetch(`/director/project/${projectId}/start-chat/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to the chat page
+            window.location.href = data.chat_url;
+        } else {
+            alert('Error: ' + data.error);
+            // Reset button
+            chatBtn.innerHTML = originalText;
+            chatBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to start chat. Please try again.');
+        // Reset button
+        chatBtn.innerHTML = originalText;
+        chatBtn.disabled = false;
+    });
+}
+
+// Initialize crew count
+document.addEventListener('DOMContentLoaded', function() {
+    updateCrewCount();
+    
+    // Hide remove button on first row initially
+    const firstRemoveBtn = document.querySelector('.crew-row:first-child .btn-remove');
+    if (firstRemoveBtn) {
+        firstRemoveBtn.style.display = 'none';
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,1033 @@
+{% extends 'crewbase.html' %}
+{% load static %}
+
+{% block title %}{{ review.movie_title }} - Review{% endblock %}
+
+{% block content %}
+<div class="review-detail-page">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="{% url 'crewapp:view_all_reviews' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+
+        <!-- Review Card -->
+        <div class="detail-card">
+            <!-- Gold Accent Line -->
+            <div class="gold-accent"></div>
+            
+            <!-- Reviewer Info at Top -->
+            <div class="reviewer-top-section">
+                <div class="reviewer-avatar">
+                    {% if review.reviewer_profile_image %}
+                        <img src="{{ review.reviewer_profile_image }}" alt="{{ review.reviewer_name }}">
+                    {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="reviewer-info">
+                    <span class="reviewer-name">{{ review.reviewer_name }}</span>
+                    <div class="reviewer-meta">
+                        <span class="reviewer-type 
+                            {% if review.reviewer_type == 'Director' %}director-badge
+                            {% elif review.reviewer_type == 'Crew' %}crew-badge
+                            {% else %}member-badge{% endif %}">
+                            {{ review.reviewer_type }}
+                        </span>
+                        <span class="review-date">
+                            <i class="bi bi-clock"></i>
+                            {{ review.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-0">
+                <div class="col-md-4">
+                    <div class="detail-poster">
+                        {% if review.movie_poster %}
+                        <img src="{{ review.movie_poster.url }}" alt="{{ review.movie_title }}">
+                        {% else %}
+                        <div class="no-poster">
+                            <i class="bi bi-film"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-8">
+                    <div class="detail-content">
+                        <h1 class="detail-title">{{ review.movie_title }}</h1>
+                        
+                        <div class="detail-meta">
+                            <span class="meta-item">
+                                <i class="bi bi-calendar3"></i>
+                                {{ review.release_year }}
+                            </span>
+                        </div>
+                        
+                        <!-- Star Rating -->
+                        <div class="star-rating">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="rating-badge">{{ review.rating }}/5</span>
+                        </div>
+                        
+                        <!-- Review Text -->
+                        <div class="review-text">
+                            <p>{{ review.review_text }}</p>
+                        </div>
+                        
+                        <!-- Like Button and Stats -->
+                        <div class="like-section">
+                            <div class="like-count">
+                                <i class="bi bi-heart-fill"></i>
+                                <span id="likes-count">{{ likes_count }}</span>
+                            </div>
+                            
+                            {% if login_id %}
+                            <button class="like-btn {% if user_liked %}liked{% endif %}" 
+                                    onclick="toggleLike('{% url 'crewapp:toggle_like' review.review_id %}')" 
+                                    id="like-button">
+                                <i class="bi {% if user_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                                <span id="like-button-text">{% if user_liked %}Liked{% else %}Like{% endif %}</span>
+                            </button>
+                            {% else %}
+                            <a href="{% url 'login' %}" class="like-btn">
+                                <i class="bi bi-heart"></i>
+                                Login to Like
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comments Section -->
+        <div class="comments-section" id="comments">
+            <div class="comments-header">
+                <h4>
+                    <i class="bi bi-chat-fill"></i>
+                    Comments ({{ total_comments }})
+                </h4>
+            </div>
+            
+            <!-- Add Comment Form -->
+          <!-- Add Comment Form -->
+{% if login_id %}
+<div class="add-comment">
+    <form method="post" action="{% url 'crewapp:add_review_comment' review.review_id %}">
+        {% csrf_token %}
+        <div class="comment-form">
+            <textarea name="comment_text" rows="2" placeholder="Write a comment..." required></textarea>
+            <button type="submit" class="submit-btn">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
+            
+            <!-- Comments List -->
+            <div class="comments-list">
+                {% if comments %}
+                    {% for comment in comments %}
+                    <div class="comment-item" id="comment-{{ comment.comment_id }}">
+                        <div class="comment-avatar">
+                            {% if comment.user_profile_image %}
+                                <img src="{{ comment.user_profile_image }}" alt="{{ comment.user_name }}">
+                            {% else %}
+                                <div class="avatar-placeholder-small">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="comment-body">
+                            <div class="comment-header">
+                                <span class="comment-author">{{ comment.user_name }}</span>
+                                <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+                                
+                                {% if comment.user_id == login_id %}
+                                <div class="comment-actions">
+                                    <button class="action-btn edit" onclick="editComment({{ comment.comment_id }})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form method="post" action="{% url 'crewapp:delete_comment' comment.comment_id %}" 
+                                          style="display: inline;" 
+                                          onsubmit="return confirm('Delete this comment?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="action-btn delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="comment-text" id="comment-text-{{ comment.comment_id }}">{{ comment.comment_text }}</p>
+                            
+                            <!-- Edit Form -->
+                            <div class="edit-form" id="edit-form-{{ comment.comment_id }}" style="display: none;">
+                                <form method="post" action="{% url 'crewapp:edit_comment' comment.comment_id %}">
+                                    {% csrf_token %}
+                                    <textarea name="comment_text" rows="2">{{ comment.comment_text }}</textarea>
+                                    <div class="edit-actions">
+                                        <button type="submit" class="save-btn">Save</button>
+                                        <button type="button" class="cancel-btn" onclick="cancelEdit({{ comment.comment_id }})">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <!-- Reply Button -->
+                            <button class="reply-btn" onclick="showReplyForm({{ comment.comment_id }})">
+                                <i class="bi bi-reply"></i> Reply
+                            </button>
+                            
+                            <!-- Reply Form -->
+                            <div class="reply-form" id="reply-form-{{ comment.comment_id }}" style="display: none;">
+                                <form method="post" action="{% url 'crewapp:add_comment_reply' comment.comment_id %}">
+                                    {% csrf_token %}
+                                    <textarea name="comment_text" placeholder="Write a reply..." rows="2" required></textarea>
+                                    <div class="reply-actions">
+                                        <button type="submit" class="reply-submit">Post</button>
+                                        <button type="button" class="reply-cancel" onclick="hideReplyForm({{ comment.comment_id }})">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <!-- Replies - MODIFIED SECTION -->
+                            {% if comment.replies_list %}
+                            <div class="replies">
+                                {% for reply in comment.replies_list %}
+                                <div class="reply-item" id="comment-{{ reply.comment_id }}">
+                                    <div class="reply-avatar">
+                                        {% if reply.user_profile_image %}
+                                            <img src="{{ reply.user_profile_image }}" alt="{{ reply.user_name }}">
+                                        {% else %}
+                                            <div class="avatar-placeholder-tiny">
+                                                <i class="bi bi-person-circle"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="reply-body">
+                                        <div class="reply-header">
+                                            <span class="reply-author">{{ reply.user_name }}</span>
+                                            <span class="reply-time">{{ reply.created_at|timesince }} ago</span>
+                                            
+                                            {% if reply.user_id == login_id %}
+                                            <div class="reply-actions">
+                                                <button class="action-btn-small edit" onclick="editComment({{ reply.comment_id }})">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <form method="post" action="{% url 'crewapp:delete_comment' reply.comment_id %}" 
+                                                      style="display: inline;" 
+                                                      onsubmit="return confirm('Delete this reply?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="action-btn-small delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <p class="reply-text" id="comment-text-{{ reply.comment_id }}">{{ reply.comment_text }}</p>
+                                        
+                                        <!-- Edit Reply Form -->
+                                        <div class="edit-form" id="edit-form-{{ reply.comment_id }}" style="display: none;">
+                                            <form method="post" action="{% url 'crewapp:edit_comment' reply.comment_id %}">
+                                                {% csrf_token %}
+                                                <textarea name="comment_text" rows="2">{{ reply.comment_text }}</textarea>
+                                                <div class="edit-actions">
+                                                    <button type="submit" class="save-btn">Save</button>
+                                                    <button type="button" class="cancel-btn" onclick="cancelEdit({{ reply.comment_id }})">Cancel</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="no-comments">
+                    <p>No comments yet. Be the first to comment!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* Base Styles */
+.review-detail-page {
+    min-height: 100vh;
+    background: #0A0A0A;
+    padding: 20px 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Back Button */
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #D4AF37;
+    text-decoration: none;
+    margin-bottom: 20px;
+    padding: 6px 15px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 6px;
+    font-size: 13px;
+    transition: all 0.3s;
+}
+
+.back-btn:hover {
+    background: rgba(212, 175, 55, 0.15);
+}
+
+/* Detail Card */
+.detail-card {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.gold-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+}
+
+/* Reviewer Info */
+.reviewer-top-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.reviewer-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #D4AF37;
+    flex-shrink: 0;
+}
+
+.reviewer-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 24px;
+}
+
+.reviewer-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.reviewer-name {
+    color: #FFF;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.reviewer-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+}
+
+.reviewer-type {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.director-badge {
+    background: #D4AF37;
+    color: #0A0A0A;
+}
+
+.crew-badge {
+    background: #17a2b8;
+    color: white;
+}
+
+.member-badge {
+    background: #6c757d;
+    color: white;
+}
+
+.review-date {
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.review-date i {
+    color: #D4AF37;
+    font-size: 10px;
+}
+
+/* Poster */
+.detail-poster {
+    height: 100%;
+    min-height: 280px;
+    overflow: hidden;
+}
+
+.detail-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-poster {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    background: linear-gradient(135deg, #222, #1a1a1a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 40px;
+}
+
+/* Content */
+.detail-content {
+    padding: 20px;
+}
+
+.detail-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 0 0 8px;
+}
+
+.detail-meta {
+    margin-bottom: 10px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #999;
+    font-size: 13px;
+}
+
+.meta-item i {
+    color: #D4AF37;
+}
+
+/* Star Rating */
+.star-rating {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 15px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(212, 175, 55, 0.1);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.star-rating i {
+    font-size: 16px;
+}
+
+.star-rating .bi-star-fill {
+    color: #FFD700;
+}
+
+.star-rating .bi-star {
+    color: #666;
+}
+
+.rating-badge {
+    margin-left: 10px;
+    color: #D4AF37;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Review Text */
+.review-text {
+    margin-bottom: 15px;
+}
+
+.review-text p {
+    color: #CCC;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Like Section */
+.like-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.like-count {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #FFF;
+    font-size: 14px;
+}
+
+.like-count i {
+    color: #dc3545;
+    font-size: 16px;
+}
+
+.like-btn {
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    color: #D4AF37;
+    padding: 6px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.like-btn:hover {
+    background: rgba(212, 175, 55, 0.15);
+}
+
+.like-btn.liked {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+/* Comments Section */
+.comments-section {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.comments-header {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.comments-header h4 {
+    color: #D4AF37;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.comments-header h4 i {
+    font-size: 16px;
+}
+
+/* Add Comment */
+.add-comment {
+    margin-bottom: 20px;
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+}
+
+.comment-form textarea {
+    flex: 1;
+    padding: 8px 12px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    border-radius: 6px;
+    color: #FFF;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 60px;
+}
+
+.comment-form textarea:focus {
+    outline: none;
+    border-color: #D4AF37;
+}
+
+.submit-btn {
+    background: #D4AF37;
+    border: none;
+    color: #0A0A0A;
+    width: 45px;
+    height: 45px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.submit-btn:hover {
+    background: #FFD700;
+}
+
+.login-note {
+    text-align: center;
+    padding: 10px;
+    background: #1E1E1E;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.login-note a {
+    color: #D4AF37;
+    text-decoration: none;
+}
+
+/* Comments List */
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 12px;
+}
+
+.comment-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid #D4AF37;
+    flex-shrink: 0;
+}
+
+.comment-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder-small {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 20px;
+}
+
+.comment-body {
+    flex: 1;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.comment-author {
+    color: #D4AF37;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.comment-time {
+    color: #666;
+    font-size: 10px;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.action-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 11px;
+}
+
+.action-btn.edit {
+    color: #ffc107;
+    border-color: rgba(255, 193, 7, 0.2);
+}
+
+.action-btn.edit:hover {
+    background: #ffc107;
+    color: #0A0A0A;
+}
+
+.action-btn.delete {
+    color: #dc3545;
+    border-color: rgba(220, 53, 69, 0.2);
+}
+
+.action-btn.delete:hover {
+    background: #dc3545;
+    color: #FFF;
+}
+
+.comment-text {
+    color: #CCC;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 6px;
+}
+
+/* Reply Button */
+.reply-btn {
+    background: transparent;
+    border: none;
+    color: #17a2b8;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.reply-btn:hover {
+    color: #D4AF37;
+}
+
+/* Edit/Reply Forms */
+.edit-form, .reply-form {
+    margin-top: 8px;
+}
+
+.edit-form textarea, .reply-form textarea {
+    width: 100%;
+    padding: 8px 10px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    border-radius: 4px;
+    color: #FFF;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.edit-actions, .reply-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.save-btn, .reply-submit {
+    background: #D4AF37;
+    border: none;
+    color: #0A0A0A;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.cancel-btn, .reply-cancel {
+    background: transparent;
+    border: 1px solid #666;
+    color: #999;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* Replies */
+.replies {
+    margin-top: 10px;
+    margin-left: 15px;
+    border-left: 1px solid rgba(212, 175, 55, 0.15);
+    padding-left: 12px;
+}
+
+.reply-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.reply-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid #D4AF37;
+    flex-shrink: 0;
+}
+
+.reply-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder-tiny {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 16px;
+}
+
+.reply-body {
+    flex: 1;
+}
+
+.reply-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+}
+
+.reply-author {
+    color: #D4AF37;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.reply-time {
+    color: #666;
+    font-size: 9px;
+}
+
+.reply-actions {
+    display: flex;
+    gap: 3px;
+    margin-left: auto;
+}
+
+.action-btn-small {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 10px;
+}
+
+.action-btn-small.edit {
+    color: #ffc107;
+    border-color: rgba(255, 193, 7, 0.2);
+}
+
+.action-btn-small.edit:hover {
+    background: #ffc107;
+    color: #0A0A0A;
+}
+
+.action-btn-small.delete {
+    color: #dc3545;
+    border-color: rgba(220, 53, 69, 0.2);
+}
+
+.action-btn-small.delete:hover {
+    background: #dc3545;
+    color: #FFF;
+}
+
+.reply-text {
+    color: #CCC;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* No Comments */
+.no-comments {
+    text-align: center;
+    padding: 20px;
+}
+
+.no-comments p {
+    color: #999;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .reviewer-top-section {
+        padding: 12px 15px;
+    }
+    
+    .detail-poster {
+        min-height: 200px;
+    }
+    
+    .detail-content {
+        padding: 15px;
+    }
+    
+    .detail-title {
+        font-size: 22px;
+    }
+    
+    .comment-form {
+        flex-direction: column;
+    }
+    
+    .submit-btn {
+        width: 100%;
+    }
+    
+    .comment-item {
+        flex-direction: column;
+    }
+    
+    .comment-avatar {
+        width: 30px;
+        height: 30px;
+    }
+}
+</style>
+
+<script>
+// Toggle like function
+function toggleLike(url) {
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('likes-count').textContent = data.likes_count;
+            const btn = document.getElementById('like-button');
+            const icon = btn.querySelector('i');
+            const text = document.getElementById('like-button-text');
+            
+            if (data.liked) {
+                btn.classList.add('liked');
+                icon.className = 'bi bi-heart-fill';
+                text.textContent = 'Liked';
+            } else {
+                btn.classList.remove('liked');
+                icon.className = 'bi bi-heart';
+                text.textContent = 'Like';
+            }
+        }
+    });
+}
+
+// Comment functions
+function editComment(id) {
+    document.getElementById(`edit-form-${id}`).style.display = 'block';
+    document.getElementById(`comment-text-${id}`).style.display = 'none';
+}
+
+function cancelEdit(id) {
+    document.getElementById(`edit-form-${id}`).style.display = 'none';
+    document.getElementById(`comment-text-${id}`).style.display = 'block';
+}
+
+function showReplyForm(id) {
+    document.getElementById(`reply-form-${id}`).style.display = 'block';
+}
+
+function hideReplyForm(id) {
+    document.getElementById(`reply-form-${id}`).style.display = 'none';
+}
+
+// Scroll to comments
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash === '#comments') {
+        document.getElementById('comments').scrollIntoView({ behavior: 'smooth' });
+    }
+});
+</script>
+
+{% endblock %}

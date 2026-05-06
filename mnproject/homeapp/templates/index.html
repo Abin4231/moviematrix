@@ -1,0 +1,630 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>MovieMatrix - Premium Cinema Experience</title>
+  <meta name="description" content="Discover, explore, and enjoy the world of cinema with MovieMatrix. Your ultimate destination for movies, reviews, and entertainment.">
+  <meta name="keywords" content="movies, cinema, films, reviews, entertainment, streaming">
+
+  <!-- Favicons -->
+  <link href={% static "mainstyle/img/favicon.png" %} rel="icon">
+  <link href={% static "mainstyle/img/apple-touch-icon.png" %} rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Cinzel:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href={% static "mainstyle/vendor/bootstrap/css/bootstrap.min.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/bootstrap-icons/bootstrap-icons.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/aos/aos.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/swiper/swiper-bundle.min.css" %} rel="stylesheet">
+  <link href={% static "mainstyle/vendor/glightbox/css/glightbox.min.css" %} rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href={% static "mainstyle/css/main.css" %} rel="stylesheet">
+
+  <style>
+    /* Premium Holographic Grid Logo with Golden Text */
+    .premium-logo-container {
+      display: flex;
+      align-items: center;
+      margin-right: 20px;
+      position: relative;
+    }
+    
+    /* Holographic Grid Container */
+    .holographic-grid {
+      width: 60px;
+      height: 60px;
+      position: relative;
+      perspective: 1000px;
+    }
+    
+    /* 3D Cube Structure */
+    .grid-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: float3D 8s ease-in-out infinite;
+    }
+    
+    @keyframes float3D {
+      0%, 100% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      25% { transform: rotateX(10deg) rotateY(20deg) rotateZ(5deg); }
+      50% { transform: rotateX(-5deg) rotateY(-15deg) rotateZ(-3deg); }
+      75% { transform: rotateX(5deg) rotateY(25deg) rotateZ(2deg); }
+    }
+    
+    /* Grid Lines */
+    .grid-line {
+      position: absolute;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 215, 0, 0.6), 
+        transparent);
+      border-radius: 1px;
+    }
+    
+    .grid-line.horizontal {
+      width: 100%;
+      height: 1px;
+      left: 0;
+    }
+    
+    .grid-line.vertical {
+      width: 1px;
+      height: 100%;
+      top: 0;
+    }
+    
+    /* Grid Nodes - Premium Golden Glow */
+    .grid-node {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle at 30% 30%, 
+        #FFD700, 
+        #D4AF37 50%, 
+        #B8860B 100%);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 15px #FFD700,
+        0 0 30px rgba(255, 215, 0, 0.5),
+        0 0 45px rgba(255, 215, 0, 0.3);
+      z-index: 2;
+      animation: nodePulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes nodePulse {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.5),
+          0 0 45px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        transform: scale(1.4);
+        box-shadow: 
+          0 0 25px #FFD700,
+          0 0 50px rgba(255, 215, 0, 0.7),
+          0 0 75px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    /* Staggered animation delays for nodes */
+    .grid-node:nth-child(1) { animation-delay: 0s; top: 10%; left: 10%; }
+    .grid-node:nth-child(2) { animation-delay: 0.3s; top: 10%; left: 50%; }
+    .grid-node:nth-child(3) { animation-delay: 0.6s; top: 10%; left: 90%; }
+    .grid-node:nth-child(4) { animation-delay: 0.9s; top: 50%; left: 10%; }
+    .grid-node:nth-child(5) { animation-delay: 1.2s; top: 50%; left: 50%; }
+    .grid-node:nth-child(6) { animation-delay: 1.5s; top: 50%; left: 90%; }
+    .grid-node:nth-child(7) { animation-delay: 1.8s; top: 90%; left: 10%; }
+    .grid-node:nth-child(8) { animation-delay: 2.1s; top: 90%; left: 50%; }
+    .grid-node:nth-child(9) { animation-delay: 2.4s; top: 90%; left: 90%; }
+    
+    /* Holographic Glow Effect */
+    .holographic-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at center, 
+        rgba(255, 215, 0, 0.1) 0%,
+        rgba(255, 215, 0, 0.05) 30%,
+        transparent 70%);
+      border-radius: 15px;
+      filter: blur(10px);
+      z-index: 1;
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    /* Premium Golden Text */
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 32px;
+      letter-spacing: 0.5px;
+      position: relative;
+      background: linear-gradient(
+        135deg,
+        #FFD700 0%,
+        #D4AF37 25%,
+        #FFEC8B 50%,
+        #D4AF37 75%,
+        #FFD700 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: goldShimmer 4s ease-in-out infinite;
+    }
+    
+    @keyframes goldShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .logo-text::after {
+      content: 'MovieMatrix';
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      background: linear-gradient(45deg, 
+        rgba(0,0,0,0.3) 0%, 
+        transparent 50%, 
+        rgba(255,255,255,0.1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      z-index: -1;
+    }
+    
+    /* Premium Golden Dot */
+    .logo-dot {
+      color: #FFD700;
+      font-size: 40px;
+      font-weight: 900;
+      text-shadow: 
+        0 0 10px #FFD700,
+        0 0 20px rgba(255, 215, 0, 0.5),
+        0 0 30px rgba(255, 215, 0, 0.3);
+      margin-left: 2px;
+      position: relative;
+      animation: dotGlow 2s ease-in-out infinite;
+    }
+    
+    @keyframes dotGlow {
+      0%, 100% { 
+        text-shadow: 
+          0 0 10px #FFD700,
+          0 0 20px rgba(255, 215, 0, 0.5),
+          0 0 30px rgba(255, 215, 0, 0.3);
+      }
+      50% { 
+        text-shadow: 
+          0 0 15px #FFD700,
+          0 0 30px rgba(255, 215, 0, 0.7),
+          0 0 45px rgba(255, 215, 0, 0.5);
+      }
+    }
+    
+    /* Hover Effects */
+    .logo:hover .grid-3d {
+      animation-duration: 4s;
+    }
+    
+    .logo:hover .grid-node {
+      animation-duration: 1.5s;
+    }
+    
+    .logo:hover .logo-text {
+      animation-duration: 2s;
+    }
+    
+    @media (max-width: 768px) {
+      .premium-logo-container {
+        margin-right: 15px;
+      }
+      .holographic-grid {
+        width: 50px;
+        height: 50px;
+      }
+      .grid-node {
+        width: 6px;
+        height: 6px;
+      }
+      .logo-text {
+        font-size: 26px;
+      }
+      .logo-dot {
+        font-size: 32px;
+      }
+    }
+    
+    /* Subtle background pattern for premium feel */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Center footer logo */
+    .footer .footer-top .row {
+      justify-content: center !important;
+      text-align: center !important;
+    }
+    .footer .footer-about {
+      text-align: center !important;
+      margin: 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    .footer .footer-about .logo {
+      justify-content: center !important;
+    }
+  </style>
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+      <!-- Premium Holographic Grid Logo with Golden Text -->
+      <a href="index.html" class="logo d-flex align-items-center me-auto me-lg-0">
+        <div class="premium-logo-container">
+          <div class="holographic-grid">
+            <div class="holographic-glow"></div>
+            <div class="grid-3d">
+              <!-- Grid lines -->
+              <div class="grid-line horizontal" style="top: 25%;"></div>
+              <div class="grid-line horizontal" style="top: 50%;"></div>
+              <div class="grid-line horizontal" style="top: 75%;"></div>
+              <div class="grid-line vertical" style="left: 25%;"></div>
+              <div class="grid-line vertical" style="left: 50%;"></div>
+              <div class="grid-line vertical" style="left: 75%;"></div>
+              
+              <!-- Grid nodes -->
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+              <div class="grid-node"></div>
+            </div>
+          </div>
+        </div>
+        <h1 class="sitename logo-text">MovieMatrix</h1>
+        <span class="logo-dot">.</span>
+      </a>
+
+      <nav id="navmenu" class="navmenu">
+        <ul>
+          <li><a href="#hero" class="active">Home<br></a></li>
+          <!-- <li><a href="#about">About</a></li>
+          <li><a href="#now-playing">Now Playing</a></li>
+          <li><a href="#coming-soon">Coming Soon</a></li>
+          <li><a href="#reviews">Reviews</a></li> -->
+          <li class="dropdown"><a href="#"><span>Registration</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="{% url 'register' %}">Crew Registration</a></li>
+              <li><a href="{% url 'director_register' %}">Director Registration</a></li>
+            </ul>
+          </li>
+          <!-- <li><a href="#contact">Contact</a></li> -->
+        </ul>
+        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+      </nav>
+
+      <a class="btn-getstarted" href="{% url 'login' %}">Login</a>
+
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+      <img src={% static "mainstyle/img/bg1.jpg" %} alt="Cinema Background" data-aos="fade-in">
+
+      <div class="container">
+        <div class="row justify-content-center text-center" data-aos="fade-up" data-aos-delay="100">
+          <div class="col-xl-8 col-lg-10">
+            <h2>Welcome to <span class="logo-text">MovieMatrix</span><span class="logo-dot">.</span></h2>
+            <p>Your Ultimate Destination for Cinema Exploration</p>
+          </div>
+        </div>
+      </div>
+    </section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row gy-4">
+          <div class="col-lg-6 order-1 order-lg-2">
+            <img src={% static "mainstyle/img/crew.jpg" %} class="img-fluid" alt="Movie Theater">
+          </div>
+          <div class="col-lg-6 order-2 order-lg-1 content">
+            <h3>Organize Your Film Crew Smarter</h3>
+            <p class="fst-italic">
+              At MovieMatrix, we connect filmmakers with talented film crew professionals in one unified platform. From directors and actors to editors and technicians, our system simplifies crew discovery, collaboration, and project coordination.
+            </p>
+            <ul>
+              <li><i class="bi bi-check2-all"></i> <span>Centralized platform to manage film projects and crew members efficiently</span></li>
+              <li><i class="bi bi-check2-all"></i> <span>Easy discovery of skilled professionals such as directors, actors, and technicians</span></li>
+              <li><i class="bi bi-check2-all"></i> <span>Role-based system for filmmakers, crew members, and administrators</span></li>
+              <li><i class="bi bi-check2-all"></i> <span>Improved communication and coordination throughout the production lifecycle</span></li>
+            </ul>
+            <p>
+              Become a part of MovieMatrix and simplify film crew organization. Our platform helps filmmakers and crew members connect, collaborate, and manage projects efficiently in one place.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section><!-- /About Section -->
+
+    <!-- Partners Section -->
+    <section id="partners" class="clients section">
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 3000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              },
+              "breakpoints": {
+                "320": {
+                  "slidesPerView": 2,
+                  "spaceBetween": 40
+                },
+                "480": {
+                  "slidesPerView": 3,
+                  "spaceBetween": 60
+                },
+                "640": {
+                  "slidesPerView": 4,
+                  "spaceBetween": 80
+                },
+                "992": {
+                  "slidesPerView": 6,
+                  "spaceBetween": 120
+                }
+              }
+            }
+          </script>
+          <div class="swiper-wrapper align-items-center">
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-1.png" %} class="img-fluid" alt="Netflix"></div>
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-2.png" %} class="img-fluid" alt="Disney"></div>
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-3.png" %} class="img-fluid" alt="Warner Bros"></div>
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-4.png" %} class="img-fluid" alt="Paramount"></div>
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-5.png" %} class="img-fluid" alt="Universal"></div>
+            <div class="swiper-slide"><img src={% static "mainstyle/img/clients/client-6.png" %} class="img-fluid" alt="Sony Pictures"></div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section><!-- /Partners Section -->
+
+    <!-- Call To Action Section -->
+    <section id="call-to-action" class="call-to-action section dark-background">
+      <img src={% static "mainstyle/img/cta-bg.jpg" %} alt="Call to Action Background">
+
+      <div class="container">
+        <div class="row justify-content-center" data-aos="zoom-in" data-aos-delay="100">
+          <div class="col-xl-10">
+            <div class="text-center">
+              <h3>Join Our MovieMatrix Community</h3>
+              <p>“Discover film projects, collaborate with directors and crew, showcase your skills, and be part of a dynamic platform that streamlines project management and creative collaboration.”!</p>
+              <a class="cta-btn" href="{% url 'login' %}">Sign Up Free</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- /Call To Action Section -->
+
+    <!-- Stats Section -->
+    <section id="stats" class="stats section">
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row gy-4 align-items-center justify-content-between">
+          <div class="col-lg-5">
+            <img src={% static "mainstyle/img/stats-img.jpg" %} alt="Cinema Stats" class="img-fluid">
+          </div>
+          <div class="col-lg-6">
+            <h3 class="fw-bold fs-2 mb-3">MovieMatrix in Numbers</h3>
+            <p>
+              Join millions of movie lovers who trust MovieMatrix for their daily dose of cinema magic.
+            </p>
+            <div class="row gy-4">
+              <div class="col-lg-6">
+                <div class="stats-item d-flex">
+                  <i class="bi bi-film flex-shrink-0"></i>
+                  <div>
+                    <span data-purecounter-start="0" data-purecounter-end="75000" data-purecounter-duration="1" class="purecounter"></span>
+                    <p><strong>Movies Listed</strong> <span>in our database</span></p>
+                  </div>
+                </div>
+              </div><!-- End Stats Item -->
+
+              <div class="col-lg-6">
+                <div class="stats-item d-flex">
+                  <i class="bi bi-person-check flex-shrink-0"></i>
+                  <div>
+                    <span data-purecounter-start="0" data-purecounter-end="2500000" data-purecounter-duration="1" class="purecounter"></span>
+                    <p><strong>Active Users</strong> <span>worldwide</span></p>
+                  </div>
+                </div>
+              </div><!-- End Stats Item -->
+
+              <div class="col-lg-6">
+                <div class="stats-item d-flex">
+                  <i class="bi bi-chat-left-text flex-shrink-0"></i>
+                  <div>
+                    <span data-purecounter-start="0" data-purecounter-end="1500000" data-purecounter-duration="1" class="purecounter"></span>
+                    <p><strong>Reviews Posted</strong> <span>by our community</span></p>
+                  </div>
+                </div>
+              </div><!-- End Stats Item -->
+
+              <div class="col-lg-6">
+                <div class="stats-item d-flex">
+                  <i class="bi bi-eye flex-shrink-0"></i>
+                  <div>
+                    <span data-purecounter-start="0" data-purecounter-end="50000000" data-purecounter-duration="1" class="purecounter"></span>
+                    <p><strong>Monthly Views</strong> <span>on our platform</span></p>
+                  </div>
+                </div>
+              </div><!-- End Stats Item -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- /Stats Section -->
+
+    <!-- Testimonials Section -->
+    <section id="reviews" class="testimonials section dark-background">
+      <img src={% static "mainstyle/img/testimonials-bg.jpg" %} class="testimonials-bg" alt="Reviews Background">
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              }
+            }
+          </script>
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src={% static "mainstyle/img/testimonials/testimonials-1.jpg" %} class="testimonial-img" alt="Film Critic">
+                <h3>Alex Morgan</h3>
+                <h4>Film Critic</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>“Using MovieMatrix has been a great experience. Finding projects, applying for roles, and interacting with industry professionals feels smooth and well-organized.”</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src={% static "mainstyle/img/testimonials/testimonials-2.jpg" %} class="testimonial-img" alt="Movie Buff">
+                <h3>Sarah Chen</h3>
+                <h4>Movie Buff</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>“MovieMatrix is a refreshing platform for movie lovers like me. It not only lets me engage with films through reviews but also gives a chance to connect with filmmakers and be part of the creative process.”</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src={% static "mainstyle/img/testimonials/testimonials-3.jpg" %} class="testimonial-img" alt="Director">
+                <h3>Michael Rodriguez</h3>
+                <h4>Independent Director</h4>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>“MovieMatrix is a refreshing platform for movie lovers like me. It not only lets me engage with films through reviews but also gives a chance to connect with filmmakers and be part of the creative process.”</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div><!-- End testimonial item -->
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section><!-- /Testimonials Section -->
+
+  </main>
+
+  <footer id="footer" class="footer dark-background">
+    <div class="footer-top">
+      <div class="container">
+        <div class="row gy-4 justify-content-center text-center">
+          <div class="col-lg-4 col-md-6 footer-about">
+            <a href="index.html" class="logo d-flex align-items-center justify-content-center">
+              <span class="sitename logo-text">MovieMatrix</span>
+              <span class="logo-dot">.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src={% static "mainstyle/vendor/bootstrap/js/bootstrap.bundle.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/php-email-form/validate.js" %}></script>
+  <script src={% static "mainstyle/vendor/aos/aos.js" %}></script>
+  <script src={% static "mainstyle/vendor/swiper/swiper-bundle.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/glightbox/js/glightbox.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/imagesloaded/imagesloaded.pkgd.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/isotope-layout/isotope.pkgd.min.js" %}></script>
+  <script src={% static "mainstyle/vendor/purecounter/purecounter_vanilla.js" %}></script>
+
+  <!-- Main JS File -->
+  <script src={% static "mainstyle/js/main.js" %}></script>
+
+</body>
+
+</html>

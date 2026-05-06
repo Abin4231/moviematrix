@@ -1,0 +1,884 @@
+{% extends 'crewbase.html' %}
+{% load static %}
+{% block title %}Edit Review | MovieMatrix{% endblock %}
+
+{% block content %}
+<div class="review-dashboard">
+
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h2 class="page-title">
+            <i class="bi bi-pencil-square"></i>
+            Edit Review
+        </h2>
+        <div class="title-underline"></div>
+        <p class="page-subtitle">Update your movie review</p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="messages-container mb-4">
+            {% for message in messages %}
+                <div class="success-message">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Edit Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="form-card">
+                <!-- Gold Accent Line -->
+                <div class="gold-accent"></div>
+                
+                <!-- Corner Decorations -->
+                <div class="corner top-left"></div>
+                <div class="corner top-right"></div>
+                <div class="corner bottom-left"></div>
+                <div class="corner bottom-right"></div>
+
+                <div class="card-header">
+                    <div class="header-icon">
+                        <i class="bi bi-pencil-fill"></i>
+                    </div>
+                    <div class="header-text">
+                        <h3>Edit Review: {{ review.movie_title }}</h3>
+                        <p>Update the information below</p>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="editForm">
+                        {% csrf_token %}
+
+                        <!-- Current Poster Preview (if exists) -->
+                        {% if review.movie_poster %}
+                        <div class="current-poster mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-image-fill"></i>
+                                <span>Current Poster</span>
+                            </label>
+                            <div class="current-poster-wrapper">
+                                <img src="{{ review.movie_poster.url }}" alt="{{ review.movie_title }}" class="current-poster-img">
+                                <div class="poster-overlay">
+                                    <span>Current Poster</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Movie Title -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-camera-reels-fill"></i>
+                                <span>Movie Title</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" name="movie_title" class="form-input" 
+                                       value="{{ review.movie_title }}" required>
+                                <div class="input-border"></div>
+                                <div class="input-glow"></div>
+                            </div>
+                        </div>
+
+                        <!-- Release Year -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-calendar-check-fill"></i>
+                                <span>Release Year</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" name="release_year" class="form-input" 
+                                       value="{{ review.release_year }}" min="1900" max="2025" required>
+                                <div class="input-border"></div>
+                                <div class="input-glow"></div>
+                            </div>
+                        </div>
+
+                        <!-- Movie Poster Upload (for replacement) -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-image-fill"></i>
+                                <span>Change Poster (Optional)</span>
+                            </label>
+                            <div class="upload-wrapper">
+                                <input type="file" name="movie_poster" id="moviePoster" class="file-input" accept="image/*">
+                                <label for="moviePoster" class="upload-label">
+                                    <div class="upload-icon">
+                                        <i class="bi bi-cloud-arrow-up-fill"></i>
+                                    </div>
+                                    <div class="upload-text">
+                                        <span class="primary">Choose a new poster</span>
+                                        <span class="secondary">Leave empty to keep current</span>
+                                    </div>
+                                </label>
+                                <div class="file-preview" id="filePreview">
+                                    <img src="" alt="Preview">
+                                    <button type="button" class="remove-preview" onclick="removePreview()">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="form-hint">PNG, JPG up to 5MB</small>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-star-fill"></i>
+                                <span>Rating</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <select name="rating" class="form-select" required>
+                                    <option value="" disabled>Select rating</option>
+                                    {% for i in "12345"|make_list %}
+                                    <option value="{{ i }}" {% if review.rating == i|add:"0" %}selected{% endif %}>
+                                        {{ i }} Star{{ i|pluralize }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <i class="bi bi-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+
+                        <!-- Review Text -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-chat-left-text-fill"></i>
+                                <span>Review</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <textarea name="review_text" class="form-input" rows="4" 
+                                          required>{{ review.review_text }}</textarea>
+                                <div class="input-border"></div>
+                                <div class="input-glow"></div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <a href="{% url 'crewapp:crew_add_review' %}" class="btn-cancel">
+                                <i class="bi bi-x-lg"></i>
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn-submit">
+                                <i class="bi bi-check-lg"></i>
+                                <span>Update Review</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="help-card mt-4">
+        <div class="help-icon">
+            <i class="bi bi-info-circle-fill"></i>
+        </div>
+        <div class="help-text">
+            <strong>Editing Tips</strong>
+            <p>You can update any field below. Leave the poster field empty to keep the current poster.</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styles -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+.review-dashboard {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    font-family: 'Inter', sans-serif;
+    background: #0A0A0A;
+    min-height: 100vh;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 0 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.page-title i {
+    font-size: 36px;
+    color: #D4AF37;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.title-underline {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+    margin: 10px auto;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    color: #999;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.success-message {
+    background: rgba(40, 167, 69, 0.1);
+    border: 1px solid rgba(40, 167, 69, 0.3);
+    border-left: 4px solid #28A745;
+    border-radius: 8px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFF;
+}
+
+.success-message i {
+    color: #28A745;
+    font-size: 20px;
+}
+
+/* Form Card */
+.form-card {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.gold-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #996515, #FFD700, #D4AF37);
+    background-size: 200% 100%;
+    animation: accentShimmer 3s linear infinite;
+}
+
+@keyframes accentShimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+}
+
+/* Corner Decorations */
+.corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(212, 175, 55, 0.2);
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.form-card:hover .corner {
+    border-color: rgba(212, 175, 55, 0.4);
+}
+
+.corner.top-left {
+    top: 10px;
+    left: 10px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.corner.top-right {
+    top: 10px;
+    right: 10px;
+    border-left: none;
+    border-bottom: none;
+}
+
+.corner.bottom-left {
+    bottom: 10px;
+    left: 10px;
+    border-right: none;
+    border-top: none;
+}
+
+.corner.bottom-right {
+    bottom: 10px;
+    right: 10px;
+    border-left: none;
+    border-top: none;
+}
+
+/* Card Header */
+.card-header {
+    padding: 25px 25px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(212, 175, 55, 0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.header-icon i {
+    font-size: 24px;
+    color: #D4AF37;
+}
+
+.header-text h3 {
+    color: #FFF;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 3px;
+}
+
+.header-text p {
+    color: #999;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Card Body */
+.card-body {
+    padding: 25px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #D4AF37;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 5px;
+}
+
+.form-label i {
+    font-size: 14px;
+}
+
+.form-label span {
+    color: #CCC;
+}
+
+.form-label .required {
+    color: #D4AF37;
+    margin-left: 3px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 15px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 10px;
+    color: #FFF;
+    font-size: 14px;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 1;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #D4AF37;
+    background: #252525;
+}
+
+.form-input::placeholder {
+    color: #666;
+    font-size: 13px;
+}
+
+.input-border {
+    position: absolute;
+    bottom: 0;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    border-radius: 2px;
+    z-index: 2;
+}
+
+.form-input:focus ~ .input-border {
+    transform: scaleX(1);
+}
+
+.input-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 10px;
+    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.1), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.form-input:focus ~ .input-glow {
+    opacity: 1;
+}
+
+textarea.form-input {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Current Poster */
+.current-poster {
+    margin-bottom: 20px;
+}
+
+.current-poster-wrapper {
+    position: relative;
+    max-width: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(212, 175, 55, 0.3);
+}
+
+.current-poster-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.poster-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.7);
+    color: #D4AF37;
+    font-size: 11px;
+    padding: 5px;
+    text-align: center;
+    border-top: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+/* Select Field */
+.select-wrapper {
+    position: relative;
+}
+
+.form-select {
+    width: 100%;
+    padding: 12px 35px 12px 15px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 10px;
+    color: #FFF;
+    font-size: 14px;
+    appearance: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.select-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #D4AF37;
+    pointer-events: none;
+    font-size: 16px;
+}
+
+/* Upload Field */
+.upload-wrapper {
+    position: relative;
+}
+
+.file-input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #1E1E1E;
+    border: 2px dashed rgba(212, 175, 55, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.upload-label:hover {
+    border-color: #D4AF37;
+    background: #252525;
+}
+
+.upload-icon i {
+    font-size: 30px;
+    color: #D4AF37;
+    margin-bottom: 5px;
+}
+
+.upload-text {
+    text-align: center;
+}
+
+.upload-text .primary {
+    display: block;
+    color: #FFF;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.upload-text .secondary {
+    display: block;
+    color: #999;
+    font-size: 11px;
+}
+
+/* File Preview */
+.file-preview {
+    position: relative;
+    margin-top: 15px;
+    max-width: 150px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: none;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.file-preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    max-height: 150px;
+}
+
+.remove-preview {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    background: rgba(220, 53, 69, 0.9);
+    border: none;
+    border-radius: 50%;
+    color: #FFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    z-index: 3;
+}
+
+.remove-preview:hover {
+    background: #DC3545;
+    transform: scale(1.1);
+}
+
+.form-hint {
+    display: block;
+    color: #666;
+    font-size: 11px;
+    margin-top: 5px;
+    margin-left: 5px;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.btn-cancel {
+    flex: 1;
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: #D4AF37;
+    padding: 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    transition: all 0.3s;
+}
+
+.btn-cancel:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: #D4AF37;
+    color: #D4AF37;
+    transform: translateY(-2px);
+}
+
+.btn-submit {
+    flex: 2;
+    background: linear-gradient(135deg, #D4AF37 0%, #996515 100%);
+    border: none;
+    color: #0A0A0A;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+}
+
+.btn-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.8), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.btn-submit:hover .btn-glow {
+    opacity: 0.2;
+    animation: btnGlow 2s linear infinite;
+}
+
+@keyframes btnGlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Help Card */
+.help-card {
+    background: rgba(212, 175, 55, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.help-icon i {
+    font-size: 40px;
+    color: #D4AF37;
+    opacity: 0.5;
+}
+
+.help-text strong {
+    display: block;
+    color: #D4AF37;
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+
+.help-text p {
+    color: #999;
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .review-dashboard {
+        padding: 20px 15px;
+    }
+
+    .page-title {
+        font-size: 28px;
+    }
+
+    .card-header {
+        padding: 20px 20px 0;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .help-card {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-card {
+    animation: fadeInUp 0.6s ease-out;
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+// File preview
+document.getElementById('moviePoster')?.addEventListener('change', function(e) {
+    const preview = document.getElementById('filePreview');
+    const img = preview.querySelector('img');
+    const file = e.target.files[0];
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            preview.style.display = 'block';
+            
+            // Update upload label
+            const uploadLabel = document.querySelector('.upload-text .primary');
+            if (uploadLabel) {
+                uploadLabel.textContent = file.name;
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// Remove preview
+function removePreview() {
+    const preview = document.getElementById('filePreview');
+    const fileInput = document.getElementById('moviePoster');
+    const uploadLabel = document.querySelector('.upload-text .primary');
+    
+    preview.style.display = 'none';
+    preview.querySelector('img').src = '';
+    fileInput.value = '';
+    
+    if (uploadLabel) {
+        uploadLabel.textContent = 'Choose a new poster';
+    }
+}
+
+// Year validation
+document.querySelector('input[name="release_year"]')?.addEventListener('input', function(e) {
+    const year = parseInt(e.target.value);
+    const currentYear = new Date().getFullYear();
+    
+    if (year < 1900) {
+        e.target.setCustomValidity('Year must be 1900 or later');
+    } else if (year > currentYear + 1) {
+        e.target.setCustomValidity(`Year cannot be later than ${currentYear + 1}`);
+    } else {
+        e.target.setCustomValidity('');
+    }
+});
+
+// Form dirty check
+const form = document.getElementById('editForm');
+let formChanged = false;
+
+form.addEventListener('input', function() {
+    formChanged = true;
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (formChanged) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+    }
+});
+
+form.addEventListener('submit', function() {
+    formChanged = false;
+});
+</script>
+
+{% endblock %}

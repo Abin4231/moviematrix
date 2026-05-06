@@ -1,0 +1,1279 @@
+{% extends 'director_base.html' %}
+{% load static %}
+{% block title %}Crew Requests | MovieMatrix{% endblock %}
+
+{% block content %}
+<div class="crew-requests-container">
+
+    <!-- Page Header -->
+    <div class="page-header text-center mb-4">
+        <h2 class="page-title">
+            <i class="bi bi-people-fill"></i>
+            Crew Requests
+        </h2>
+        <div class="title-underline"></div>
+        <p class="page-subtitle">Manage incoming crew applications</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-card mb-4">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="bi bi-funnel-fill"></i>
+                    <span>Status</span>
+                </label>
+                <div class="select-wrapper">
+                    <select name="status" class="filter-select" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                        <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                    <i class="bi bi-chevron-down select-arrow"></i>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="bi bi-film"></i>
+                    <span>Project</span>
+                </label>
+                <div class="select-wrapper">
+                    <select name="project" class="filter-select" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        {% for proj in projects %}
+                            <option value="{{ proj.id }}" {% if project_filter|default:'' == proj.id|stringformat:"s" %}selected{% endif %}>
+                                {{ proj.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <i class="bi bi-chevron-down select-arrow"></i>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if requests %}
+    <!-- Requests Grid -->
+    <div class="requests-grid">
+        {% for req in requests %}
+        <div class="request-card" data-status="{{ req.status|lower }}">
+            <!-- Status Indicator -->
+            <div class="status-indicator {{ req.status|lower }}"></div>
+            
+            <!-- Project Image -->
+            <div class="card-image">
+                {% if req.project_id.project_image %}
+                <img src="{{ req.project_id.project_image.url }}" alt="{{ req.project_id.title }}">
+                {% else %}
+                <div class="no-image">
+                    <i class="bi bi-camera-reels-fill"></i>
+                </div>
+                {% endif %}
+                <div class="project-badge">{{ req.project_id.title|truncatechars:20 }}</div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="card-content">
+                <!-- Crew Info -->
+                <div class="crew-section">
+                    <div class="crew-avatar">
+                        {% if req.crew_id.profile_image %}
+                        <img src="{{ req.crew_id.profile_image.url }}" class="avatar-img">
+                        {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="crew-details">
+                        <h4 class="crew-name">{{ req.crew_id.name }}</h4>
+                        <div class="crew-meta">
+                            <span><i class="bi bi-briefcase-fill"></i> {{ req.crew_id.crew_role.role_name }}</span>
+                            <span><i class="bi bi-clock-fill"></i> {{ req.crew_id.experience_years }} yrs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="status-wrapper">
+                    <span class="status-badge {{ req.status|lower }}">
+                        <i class="bi {% if req.status == 'Pending' %}bi-hourglass-split{% elif req.status == 'Approved' %}bi-check-circle-fill{% else %}bi-x-circle-fill{% endif %}"></i>
+                        {{ req.status }}
+                    </span>
+                    <span class="request-date">
+                        <i class="bi bi-calendar3"></i>
+                        {{ req.requested_at|date:"M d, Y" }}
+                    </span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-grid">
+
+                    <!-- APPROVE -->
+                    {% if req.status != "Approved" %}
+                    <form method="post" action="{% url 'director:update_request_status' %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                        <input type="hidden" name="action" value="approve">
+                        <button class="action-btn approve" title="Approve Request">
+                            <i class="bi bi-check-circle"></i>
+                            <span>Approve</span>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- REJECT -->
+                    {% if req.status != "Rejected" %}
+                    <form method="post" action="{% url 'director:update_request_status' %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                        <input type="hidden" name="action" value="reject">
+                        <button class="action-btn reject" title="Reject Request">
+                            <i class="bi bi-x-circle"></i>
+                            <span>Reject</span>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- SEND BACK TO PENDING -->
+                    {% if req.status != "Pending" %}
+                    <form method="post" action="{% url 'director:update_request_status' %}" class="action-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                        <input type="hidden" name="action" value="pending">
+                        <button class="action-btn pending" title="Move to Pending">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            <span>Pending</span>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- PROFILE BUTTON -->
+                    <button type="button" class="action-btn profile" data-bs-toggle="modal" data-bs-target="#crewModal{{ req.crew_id.id }}" title="View Profile">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <span>Profile</span>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE MODAL with View Works Button -->
+        <div class="modal fade" id="crewModal{{ req.crew_id.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content premium-modal">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-person-badge-fill"></i>
+                            {{ req.crew_id.name }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="profile-grid">
+                            <div class="profile-sidebar">
+                                {% if req.crew_id.profile_image %}
+                                <div class="profile-image-wrapper">
+                                    <img src="{{ req.crew_id.profile_image.url }}" class="profile-image">
+                                    <div class="image-glow"></div>
+                                </div>
+                                {% else %}
+                                <div class="profile-image-placeholder">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                {% endif %}
+                                <h6>{{ req.crew_id.crew_role.role_name }}</h6>
+                                <span class="experience-badge">
+                                    <i class="bi bi-award-fill"></i>
+                                    {{ req.crew_id.experience_years }} years
+                                </span>
+                                
+                                <!-- View Works Button -->
+                               <a href="{% url 'director:crew_previous_works' req.crew_id.id %}" class="view-works-btn">
+    <i class="bi bi-briefcase-fill"></i>
+    View Works
+</a>
+                            </div>
+
+                            <div class="profile-details">
+                                <div class="detail-item">
+                                    <i class="bi bi-envelope-fill"></i>
+                                    <span>{{ req.crew_id.email }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="bi bi-telephone-fill"></i>
+                                    <span>{{ req.crew_id.phone }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                    <span>{{ req.crew_id.address }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="bi bi-stars"></i>
+                                    <span>{{ req.crew_id.skills }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-close-modal" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-inbox-fill"></i>
+        </div>
+        <h3>No Crew Requests</h3>
+        <p>There are no crew requests at the moment.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Works Modal -->
+<div class="modal fade" id="worksModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content works-modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-briefcase-fill me-2"></i>
+                    <span id="worksModalTitle">Previous Works</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="worksModalBody">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Loading works...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+.crew-requests-container {
+    padding: 30px 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    font-family: 'Inter', sans-serif;
+    background: #0A0A0A;
+    min-height: 100vh;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 0 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.page-title i {
+    font-size: 36px;
+    color: #D4AF37;
+}
+
+.title-underline {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+    margin: 10px auto;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    color: #999;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+/* Filters Card */
+.filters-card {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.filters-form {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.filter-group {
+    min-width: 250px;
+    flex: 1;
+}
+
+.filter-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #D4AF37;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+}
+
+.filter-label i {
+    font-size: 14px;
+}
+
+.filter-label span {
+    color: #FFF;
+}
+
+.select-wrapper {
+    position: relative;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 10px 35px 10px 12px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 8px;
+    color: #FFF;
+    font-size: 13px;
+    appearance: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.select-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #D4AF37;
+    pointer-events: none;
+    font-size: 14px;
+}
+
+/* Requests Grid */
+.requests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+/* Request Card */
+.request-card {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.request-card:hover {
+    transform: translateY(-3px);
+    border-color: #D4AF37;
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.15);
+}
+
+/* Status Indicator */
+.status-indicator {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    z-index: 2;
+}
+
+.status-indicator.pending {
+    background: #FFC107;
+    box-shadow: 0 0 15px #FFC107;
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.approved {
+    background: #28A745;
+    box-shadow: 0 0 15px #28A745;
+}
+
+.status-indicator.rejected {
+    background: #DC3545;
+    box-shadow: 0 0 15px #DC3545;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Card Image */
+.card-image {
+    height: 140px;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.request-card:hover .card-image img {
+    transform: scale(1.05);
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 40px;
+    opacity: 0.5;
+}
+
+.project-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #D4AF37;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    backdrop-filter: blur(5px);
+}
+
+/* Card Content */
+.card-content {
+    padding: 20px;
+}
+
+/* Crew Section */
+.crew-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    align-items: center;
+}
+
+.crew-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #D4AF37;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 24px;
+}
+
+.crew-details {
+    flex: 1;
+}
+
+.crew-name {
+    color: #FFF;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.crew-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: #999;
+}
+
+.crew-meta i {
+    color: #D4AF37;
+    margin-right: 3px;
+}
+
+/* Status Wrapper */
+.status-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.pending {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.status-badge.approved {
+    background: rgba(40, 167, 69, 0.15);
+    color: #28A745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.status-badge.rejected {
+    background: rgba(220, 53, 69, 0.15);
+    color: #DC3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.request-date {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #999;
+    font-size: 11px;
+}
+
+.request-date i {
+    color: #D4AF37;
+}
+
+/* Action Grid */
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.action-form {
+    display: contents;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    background: #1E1E1E;
+    border: 1px solid transparent;
+}
+
+.action-btn i {
+    font-size: 14px;
+}
+
+.action-btn.approve {
+    color: #28A745;
+    border-color: rgba(40, 167, 69, 0.3);
+}
+
+.action-btn.approve:hover {
+    background: #28A745;
+    color: #FFF;
+}
+
+.action-btn.reject {
+    color: #DC3545;
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+.action-btn.reject:hover {
+    background: #DC3545;
+    color: #FFF;
+}
+
+.action-btn.pending {
+    color: #FFC107;
+    border-color: rgba(255, 193, 7, 0.3);
+}
+
+.action-btn.pending:hover {
+    background: #FFC107;
+    color: #0A0A0A;
+}
+
+.action-btn.profile {
+    color: #D4AF37;
+    border-color: rgba(212, 175, 55, 0.3);
+    grid-column: span 2;
+}
+
+.action-btn.profile:hover {
+    background: #D4AF37;
+    color: #0A0A0A;
+}
+
+/* Premium Modal */
+.premium-modal {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 16px;
+}
+
+.premium-modal .modal-header {
+    background: #1E1E1E;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 20px;
+}
+
+.premium-modal .modal-title {
+    color: #D4AF37;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.premium-modal .modal-title i {
+    font-size: 24px;
+}
+
+.premium-modal .btn-close {
+    background: none;
+    color: #999;
+    font-size: 20px;
+    opacity: 1;
+}
+
+.premium-modal .btn-close:hover {
+    color: #D4AF37;
+}
+
+.premium-modal .modal-body {
+    padding: 30px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 30px;
+}
+
+.profile-sidebar {
+    text-align: center;
+}
+
+.profile-image-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 15px;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #D4AF37;
+    position: relative;
+    z-index: 2;
+}
+
+.image-glow {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.3), transparent 70%);
+    z-index: 1;
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.profile-image-placeholder {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 50px;
+    border: 3px solid #D4AF37;
+}
+
+.profile-sidebar h6 {
+    color: #FFF;
+    font-size: 16px;
+    margin: 10px 0 5px;
+}
+
+.experience-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(212, 175, 55, 0.1);
+    color: #D4AF37;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+/* View Works Button */
+.view-works-btn {
+    background: #D4AF37;
+    border: none;
+    color: #0A0A0A;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.view-works-btn:hover {
+    background: #FFD700;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+}
+
+.view-works-btn i {
+    font-size: 16px;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background: #1E1E1E;
+    border-radius: 8px;
+    color: #FFF;
+    font-size: 14px;
+}
+
+.detail-item i {
+    color: #D4AF37;
+    font-size: 16px;
+}
+
+.premium-modal .modal-footer {
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 20px;
+}
+
+.btn-close-modal {
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: #D4AF37;
+    padding: 8px 25px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-close-modal:hover {
+    background: #D4AF37;
+    color: #0A0A0A;
+    border-color: #D4AF37;
+}
+
+/* Works Modal */
+.works-modal-content {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 16px;
+}
+
+.works-modal-content .modal-header {
+    background: #1E1E1E;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 20px;
+}
+
+.works-modal-content .modal-title {
+    color: #D4AF37;
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+}
+
+.works-modal-content .btn-close {
+    filter: invert(1) brightness(200%);
+}
+
+.works-modal-content .modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.works-modal-content .modal-footer {
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    padding: 15px 20px;
+}
+
+/* Works Grid */
+.works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.work-card {
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.work-card:hover {
+    transform: translateY(-3px);
+    border-color: #D4AF37;
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.15);
+}
+
+.work-image {
+    height: 140px;
+    overflow: hidden;
+}
+
+.work-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.work-card:hover .work-image img {
+    transform: scale(1.05);
+}
+
+.work-info {
+    padding: 12px;
+}
+
+.work-title {
+    color: #D4AF37;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.work-role {
+    color: #17a2b8;
+    font-size: 12px;
+    margin: 0 0 3px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.work-year {
+    color: #999;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.no-works {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.no-works i {
+    font-size: 48px;
+    color: #D4AF37;
+    opacity: 0.3;
+    margin-bottom: 15px;
+}
+
+.no-works h5 {
+    color: #FFF;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 16px;
+}
+
+.empty-icon {
+    font-size: 80px;
+    color: #D4AF37;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: #FFF;
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #999;
+    font-size: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .crew-requests-container {
+        padding: 20px 15px;
+    }
+
+    .page-title {
+        font-size: 28px;
+    }
+
+    .filters-form {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .filter-group {
+        min-width: 100%;
+    }
+
+    .requests-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-btn.profile {
+        grid-column: span 1;
+    }
+    
+    .works-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+// Function to view crew works - UPDATED VERSION
+function viewCrewWorks(crewId) {
+    console.log('Viewing works for crew ID:', crewId);
+    
+    // Show the works modal
+    const worksModal = new bootstrap.Modal(document.getElementById('worksModal'));
+    const modalBody = document.getElementById('worksModalBody');
+    const modalTitle = document.getElementById('worksModalTitle');
+    
+    // Set loading state
+    modalTitle.textContent = 'Loading...';
+    modalBody.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading works...</p>
+        </div>
+    `;
+    
+    worksModal.show();
+    
+    // CORRECTED URL - Use the exact path
+    const url = `/crewapp/works/${crewId}/`;
+    console.log('Fetching from URL:', url);
+    
+    // Fetch works via AJAX
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        
+        // Check if response is OK
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        // Check content type
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Received non-JSON response. Check if URL is correct.');
+        }
+        
+        return response.json();
+    })
+    .then(data => {
+        console.log('Received data:', data);
+
+        modalTitle.textContent = "Previous Works";
+
+        if (data.works && data.works.length > 0) {
+
+            let worksHTML = `<div class="works-grid">`;
+
+            data.works.forEach(work => {
+
+                worksHTML += `
+                <div class="work-card">
+                    <div class="work-image">
+                        <img src="${work.image_url}" alt="${work.title}">
+                    </div>
+                    <div class="work-info">
+                        <h5 class="work-title">${work.title}</h5>
+                        <p class="work-role">
+                            <i class="bi bi-briefcase-fill"></i>
+                            ${work.role_done}
+                        </p>
+                        <p class="work-year">
+                            <i class="bi bi-calendar3"></i>
+                            ${work.completed_year}
+                        </p>
+                    </div>
+                </div>
+                `;
+            });
+
+            worksHTML += `</div>`;
+
+            modalBody.innerHTML = worksHTML;
+
+        } else {
+
+            modalBody.innerHTML = `
+            <div class="no-works">
+                <i class="bi bi-film"></i>
+                <h5>No Works Found</h5>
+                <p>This crew member has not added any works yet.</p>
+            </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error loading works:', error);
+
+        modalTitle.textContent = "Error";
+
+        modalBody.innerHTML = `
+        <div class="no-works">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <h5>Failed to Load Works</h5>
+            <p>Please try again later.</p>
+        </div>
+        `;
+    });
+}
+
+// Helper function to escape HTML (kept for other uses if needed)
+function escapeHtml(unsafe) {
+    if (!unsafe) return unsafe;
+    return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+function viewCrewWorks(crewId) {
+
+    const modal = new bootstrap.Modal(document.getElementById('worksModal'));
+    const modalTitle = document.getElementById('worksModalTitle');
+    const modalBody = document.getElementById('worksModalBody');
+
+    // Show modal
+    modal.show();
+
+    // Loading state
+    modalTitle.innerText = "Loading Works...";
+    modalBody.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-warning"></div>
+            <p class="mt-3 text-muted">Loading works...</p>
+        </div>
+    `;
+
+    // Fetch works
+    fetch(`/director/get-crew-works/${crewId}/`)
+    .then(response => response.json())
+    .then(data => {
+
+        if (!data.success) {
+            modalBody.innerHTML = `
+                <div class="no-works">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <h5>${data.error}</h5>
+                </div>
+            `;
+            return;
+        }
+
+        modalTitle.innerText = data.crew_name + " - Previous Works";
+
+        if (data.works.length === 0) {
+
+            modalBody.innerHTML = `
+                <div class="no-works">
+                    <i class="bi bi-film"></i>
+                    <h5>No Works Added</h5>
+                    <p>This crew member hasn't added any previous works.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `<div class="works-grid">`;
+
+        data.works.forEach(work => {
+
+            html += `
+            <div class="work-card">
+
+                <div class="work-image">
+                    ${
+                        work.image_url
+                        ? `<img src="${work.image_url}" alt="${work.title}">`
+                        : `<div class="no-image"><i class="bi bi-camera-reels"></i></div>`
+                    }
+                </div>
+
+                <div class="work-info">
+                    <h5 class="work-title">${work.title}</h5>
+
+                    <p class="work-role">
+                        <i class="bi bi-briefcase-fill"></i>
+                        ${work.role_done}
+                    </p>
+
+                    <p class="work-year">
+                        <i class="bi bi-calendar3"></i>
+                        ${work.completed_year}
+                    </p>
+
+                    <p style="font-size:12px;color:#bbb;margin-top:5px;">
+                        ${work.description}
+                    </p>
+
+                </div>
+
+            </div>
+            `;
+        });
+
+        html += `</div>`;
+
+        modalBody.innerHTML = html;
+
+    })
+    .catch(error => {
+
+        console.error(error);
+
+        modalBody.innerHTML = `
+            <div class="no-works">
+                <i class="bi bi-x-circle"></i>
+                <h5>Failed to load works</h5>
+            </div>
+        `;
+    });
+}
+</script>
+{% endblock %}

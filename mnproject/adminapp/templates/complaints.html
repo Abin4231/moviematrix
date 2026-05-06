@@ -1,0 +1,1283 @@
+{% extends 'adminbase.html' %}
+{% load static %}
+
+{% block title %}Complaints Management | Admin{% endblock %}
+
+{% block content %}
+<div class="complaints-page">
+    <div class="container-fluid">
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="message {% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}">
+                <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="message-close" onclick="this.parentElement.remove()">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <i class="bi bi-chat-square-text"></i>
+                <h2>Complaints & Feedback</h2>
+            </div>
+            <div class="header-right">
+                <span class="total-badge">{{ total_complaints }} total</span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-value">{{ total_complaints }}</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-value">{{ pending_count }}</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon progress">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-value">{{ in_progress_count }}</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon resolved">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-value">{{ resolved_count }}</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <form method="get" class="filters-form">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select name="status" class="filter-select" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+                        <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Type</label>
+                    <select name="type" class="filter-select" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        <option value="complaint" {% if type_filter == 'complaint' %}selected{% endif %}>Complaint</option>
+                        <option value="suggestion" {% if type_filter == 'suggestion' %}selected{% endif %}>Suggestion</option>
+                        <option value="feedback" {% if type_filter == 'feedback' %}selected{% endif %}>Feedback</option>
+                    </select>
+                </div>
+                <a href="{% url 'adminapp:admin_complaints' %}" class="btn-reset">
+                    <i class="bi bi-x"></i> Clear
+                </a>
+            </form>
+        </div>
+
+        <!-- Complaints Table -->
+        {% if complaints %}
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="complaints-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Type</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Reply</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                        <tr>
+                            <td class="complaint-id">#{{ complaint.complaint_id }}</td>
+                            <td>
+                                <div class="user-info">
+                                    <i class="bi bi-person"></i>
+                                    <span>{{ complaint.user_name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="type-badge {{ complaint.complaint_type }}">
+                                    {% if complaint.complaint_type == 'complaint' %}
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    {% elif complaint.complaint_type == 'suggestion' %}
+                                        <i class="bi bi-lightbulb"></i>
+                                    {% elif complaint.complaint_type == 'feedback' %}
+                                        <i class="bi bi-chat"></i>
+                                    {% endif %}
+                                    {{ complaint.get_complaint_type_display }}
+                                </span>
+                            </td>
+                            <td class="complaint-subject" title="{{ complaint.subject }}">
+                                {{ complaint.subject|truncatechars:30 }}
+                            </td>
+                            <td class="complaint-date">{{ complaint.complaint_date|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="status-badge {{ complaint.status }}">
+                                    {% if complaint.status == 'pending' %}
+                                        Pending
+                                    {% elif complaint.status == 'in_progress' %}
+                                        In Progress
+                                    {% elif complaint.status == 'resolved' %}
+                                        Resolved
+                                    {% elif complaint.status == 'closed' %}
+                                        Closed
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if complaint.reply %}
+                                    <div class="reply-indicator">
+                                        <i class="bi bi-check2"></i>
+                                        Replied
+                                    </div>
+                                {% else %}
+                                    <span class="no-reply">No reply</span>
+                                {% endif %}
+                            </td>
+                            <td class="actions">
+                                <button type="button" class="action-btn view"
+                                    onclick="openViewModal(
+                                        '{{ complaint.complaint_id }}',
+                                        '{{ complaint.user_name|escapejs }}',
+                                        '{{ complaint.subject|escapejs }}',
+                                        '{{ complaint.message|escapejs }}',
+                                        '{{ complaint.reply|default:"No reply yet"|escapejs }}',
+                                        '{{ complaint.get_complaint_type_display }}',
+                                        '{{ complaint.status }}',
+                                        '{{ complaint.complaint_date|date:"M d, Y" }}'
+                                    )">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button type="button" class="action-btn reply"
+                                    onclick="openReplyModal({{ complaint.complaint_id }}, '{{ complaint.user_name }}', '{{ complaint.subject|escapejs }}')">
+                                    <i class="bi bi-reply"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-chat-square"></i>
+            <h3>No complaints found</h3>
+            <p>There are no complaints matching your filters.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-reply"></i>
+                    Reply to Complaint
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'adminapp:admin_reply_complaint' 0 %}" id="replyForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="complaint-info">
+                        <p><strong>From:</strong> <span id="modalUserName"></span></p>
+                        <p><strong>Subject:</strong> <span id="modalSubject"></span></p>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Reply</label>
+                        <textarea name="reply_text" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Update Status</label>
+                        <select name="status" class="form-select">
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i>
+                        Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal - Detailed Complaint View -->
+<div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-wrapper">
+                    <i class="bi bi-file-text"></i>
+                    <div>
+                        <h5 class="modal-title">Complaint Details</h5>
+                        <span class="modal-subtitle" id="viewId">#CMP-001</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Status Bar -->
+                <div class="status-bar">
+                    <div class="status-item">
+                        <span class="status-label">Current Status</span>
+                        <span class="status-value status-badge-display" id="viewStatus">Pending</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Type</span>
+                        <span class="status-value type-badge-display" id="viewType">Complaint</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Date</span>
+                        <span class="status-value" id="viewDate">Mar 15, 2024</span>
+                    </div>
+                </div>
+
+                <!-- User Info Card -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <i class="bi bi-person-circle"></i>
+                        <span>User Information</span>
+                    </div>
+                    <div class="info-card-body">
+                        <div class="info-row">
+                            <span class="info-label">Name</span>
+                            <span class="info-value" id="viewUser">John Doe</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Subject</span>
+                            <span class="info-value" id="viewSubject">Payment issue with recent order</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complaint Message Card -->
+                <div class="message-card">
+                    <div class="message-card-header">
+                        <i class="bi bi-chat-left-text"></i>
+                        <span>Complaint Message</span>
+                    </div>
+                    <div class="message-card-body">
+                        <div class="message-content" id="viewMessage">
+                            Message will appear here...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reply Card -->
+                <div class="reply-card" id="replyCard">
+                    <div class="reply-card-header">
+                        <i class="bi bi-reply"></i>
+                        <span>Admin Response</span>
+                        <span class="reply-badge" id="replyStatus"></span>
+                    </div>
+                    <div class="reply-card-body">
+                        <div class="reply-content" id="viewReply">
+                            No reply yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-close-modal" data-bs-dismiss="modal">
+                    <i class="bi bi-x"></i>
+                    Close
+                </button>
+                <button type="button" class="btn-reply-action" onclick="openReplyFromView()">
+                    <i class="bi bi-reply"></i>
+                    Reply to Complaint
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.complaints-page {
+    padding: 24px;
+    background: #f8f9fa;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+/* Messages */
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.message {
+    background: white;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 3px solid;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.success-message {
+    border-left-color: #10b981;
+}
+
+.success-message i {
+    color: #10b981;
+}
+
+.error-message {
+    border-left-color: #ef4444;
+}
+
+.message-close {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 4px;
+}
+
+.message-close:hover {
+    color: #D4AF37;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left i {
+    font-size: 28px;
+    color: #D4AF37;
+}
+
+.header-left h2 {
+    font-size: 20px;
+    font-weight: 500;
+    color: #1f2937;
+    margin: 0;
+}
+
+.total-badge {
+    background: #f3f4f6;
+    color: #4b5563;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #fef9e7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon i {
+    font-size: 20px;
+    color: #D4AF37;
+}
+
+.stat-icon.pending i {
+    color: #f59e0b;
+}
+
+.stat-icon.progress i {
+    color: #3b82f6;
+}
+
+.stat-icon.resolved i {
+    color: #10b981;
+}
+
+.stat-details {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1f2937;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* Filters Section */
+.filters-section {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 1px solid #edf2f7;
+}
+
+.filters-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.filter-group {
+    min-width: 160px;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1f2937;
+    background: white;
+    cursor: pointer;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: #D4AF37;
+}
+
+.btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #4b5563;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.2s;
+    height: 38px;
+}
+
+.btn-reset:hover {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+/* Table Card */
+.table-card {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #edf2f7;
+    overflow: hidden;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.complaints-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.complaints-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: #f9fafb;
+    color: #4b5563;
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.complaints-table td {
+    padding: 12px 16px;
+    color: #1f2937;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.complaints-table tr:hover td {
+    background: #fef9e7;
+}
+
+.complaint-id {
+    color: #D4AF37;
+    font-weight: 500;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-info i {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+/* Type Badges */
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.type-badge.complaint {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.type-badge.suggestion {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.type-badge.feedback {
+    background: #fef9c3;
+    color: #854d0e;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.in_progress {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-badge.resolved {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.closed {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+/* Reply Indicators */
+.reply-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #10b981;
+    font-size: 12px;
+}
+
+.reply-indicator i {
+    font-size: 14px;
+}
+
+.no-reply {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+/* Action Buttons */
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    border: 1px solid #e5e7eb;
+    color: #6b7280;
+}
+
+.action-btn.view:hover {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+.action-btn.reply {
+    color: #D4AF37;
+    border-color: #D4AF37;
+}
+
+.action-btn.reply:hover {
+    background: #D4AF37;
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 48px;
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #edf2f7;
+}
+
+.empty-state i {
+    font-size: 48px;
+    color: #D4AF37;
+    opacity: 0.3;
+    margin-bottom: 12px;
+}
+
+.empty-state h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.empty-state p {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+/* Modal Base Styles */
+.modal-content {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #fef9e7 0%, #ffffff 100%);
+    border-bottom: 1px solid #f0e8d5;
+    padding: 20px 24px;
+    border-radius: 16px 16px 0 0;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-title i {
+    color: #D4AF37;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 16px 24px 24px;
+    border-top: none;
+}
+
+/* Reply Modal Specific */
+.complaint-info {
+    background: #f9fafb;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.complaint-info p {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.complaint-info p:last-child {
+    margin-bottom: 0;
+}
+
+.complaint-info strong {
+    color: #4b5563;
+    font-weight: 500;
+    width: 70px;
+    display: inline-block;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b5563;
+    margin-bottom: 6px;
+}
+
+.form-control, .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #1f2937;
+}
+
+.form-control:focus, .form-select:focus {
+    outline: none;
+    border-color: #D4AF37;
+    box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+}
+
+textarea.form-control {
+    resize: vertical;
+}
+
+.btn-light {
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    color: #4b5563;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.btn-primary {
+    background: #D4AF37;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-primary:hover {
+    background: #c19b2e;
+}
+
+/* View Modal Specific Styles */
+.modal-lg {
+    max-width: 700px;
+}
+
+.modal-title-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.modal-title-wrapper i {
+    font-size: 28px;
+    color: #D4AF37;
+    background: rgba(212, 175, 55, 0.1);
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.modal-title-wrapper div {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.modal-subtitle {
+    font-size: 12px;
+    color: #D4AF37;
+    font-weight: 500;
+}
+
+/* Status Bar */
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.status-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.status-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.status-badge-display {
+    display: inline-block;
+    padding: 4px 8px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.type-badge-display {
+    display: inline-block;
+    padding: 4px 8px;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+/* Info Card */
+.info-card {
+    border: 1px solid #edf2f7;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.info-card-header {
+    background: #f8fafc;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.info-card-header i {
+    color: #D4AF37;
+    font-size: 16px;
+}
+
+.info-card-header span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.info-card-body {
+    padding: 16px;
+}
+
+.info-row {
+    display: flex;
+    margin-bottom: 12px;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+}
+
+.info-label {
+    width: 100px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.info-value {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+}
+
+/* Message Card */
+.message-card {
+    border: 1px solid #edf2f7;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.message-card-header {
+    background: #f8fafc;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.message-card-header i {
+    color: #D4AF37;
+    font-size: 16px;
+}
+
+.message-card-header span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.message-card-body {
+    padding: 16px;
+}
+
+.message-content {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #334155;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 3px solid #D4AF37;
+    white-space: pre-wrap;
+}
+
+/* Reply Card */
+.reply-card {
+    border: 1px solid #edf2f7;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fef9e7 0%, #ffffff 100%);
+    margin-bottom: 0;
+}
+
+.reply-card-header {
+    background: #fef9e7;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #f0e8d5;
+}
+
+.reply-card-header i {
+    color: #D4AF37;
+    font-size: 16px;
+}
+
+.reply-card-header span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #D4AF37;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    flex: 1;
+}
+
+.reply-badge {
+    font-size: 11px;
+    background: white;
+    padding: 4px 8px;
+    border-radius: 16px;
+    color: #D4AF37;
+    font-weight: 500;
+    text-transform: none;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.reply-card-body {
+    padding: 16px;
+}
+
+.reply-content {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #334155;
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 3px solid #D4AF37;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    white-space: pre-wrap;
+}
+
+/* No Reply State */
+.reply-card.no-reply .reply-content {
+    background: #f8fafc;
+    color: #94a3b8;
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+    border-left: 3px solid #e2e8f0;
+}
+
+/* Modal Footer Buttons */
+.btn-close-modal {
+    flex: 1;
+    padding: 10px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-close-modal:hover {
+    background: #e2e8f0;
+    color: #1f2937;
+}
+
+.btn-reply-action {
+    flex: 2;
+    padding: 10px;
+    background: #D4AF37;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-reply-action:hover {
+    background: #c19b2e;
+    transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .complaints-page {
+        padding: 16px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .filters-form {
+        flex-direction: column;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .btn-reset {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .status-bar {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .modal-lg {
+        margin: 10px;
+    }
+}
+</style>
+
+<script>
+// Global variables to store current complaint data
+let currentComplaintId = null;
+let currentUserName = '';
+let currentSubject = '';
+
+function openViewModal(complaintId, userName, subject, message, reply, type, status, date) {
+    document.getElementById('viewId').textContent = '#' + complaintId;
+    document.getElementById('viewUser').textContent = userName;
+    document.getElementById('viewSubject').textContent = subject;
+    document.getElementById('viewMessage').textContent = message;
+    document.getElementById('viewType').textContent = type;
+    document.getElementById('viewStatus').textContent = status;
+    document.getElementById('viewDate').textContent = date;
+    
+    // Store current complaint data for reply
+    currentComplaintId = complaintId;
+    currentUserName = userName;
+    currentSubject = subject;
+    
+    // Handle reply display
+    const replyCard = document.getElementById('replyCard');
+    const replyElement = document.getElementById('viewReply');
+    const replyStatus = document.getElementById('replyStatus');
+    
+    if (reply && reply !== 'No reply yet') {
+        replyElement.textContent = reply;
+        replyStatus.textContent = 'Replied';
+        replyCard.classList.remove('no-reply');
+    } else {
+        replyElement.textContent = 'No response has been added yet. Click "Reply to Complaint" to respond.';
+        replyStatus.textContent = 'Awaiting reply';
+        replyCard.classList.add('no-reply');
+    }
+    
+    // Style the status and type badges
+    const statusElement = document.getElementById('viewStatus');
+    statusElement.className = 'status-value';
+    statusElement.classList.add('status-badge-display');
+    
+    const typeElement = document.getElementById('viewType');
+    typeElement.className = 'status-value';
+    typeElement.classList.add('type-badge-display');
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('viewModal'));
+    modal.show();
+}
+
+function openReplyModal(complaintId, userName, subject) {
+    document.getElementById('modalUserName').textContent = userName;
+    document.getElementById('modalSubject').textContent = subject;
+    
+    const form = document.getElementById('replyForm');
+    form.action = "{% url 'adminapp:admin_reply_complaint' 999 %}".replace('999', complaintId);
+    
+    const modal = new bootstrap.Modal(document.getElementById('replyModal'));
+    modal.show();
+}
+
+function openReplyFromView() {
+    // Close view modal
+    const viewModal = bootstrap.Modal.getInstance(document.getElementById('viewModal'));
+    viewModal.hide();
+    
+    // Open reply modal with stored data
+    setTimeout(() => {
+        openReplyModal(currentComplaintId, currentUserName, currentSubject);
+    }, 500);
+}
+
+// Auto-hide messages
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        document.querySelectorAll('.message').forEach(msg => {
+            msg.style.opacity = '0';
+            setTimeout(() => msg.remove(), 300);
+        });
+    }, 5000);
+});
+</script>
+{% endblock %}

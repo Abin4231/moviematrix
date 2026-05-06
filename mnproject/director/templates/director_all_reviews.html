@@ -1,0 +1,735 @@
+{% extends 'director_base.html' %}
+{% load static %}
+
+{% block title %}Movie Reviews | MovieMatrix{% endblock %}
+
+{% block content %}
+<div class="reviews-page">
+
+    <!-- Hero Section -->
+    <div class="reviews-hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <i class="bi bi-camera-reels-fill"></i>
+                Movie Reviews
+            </h1>
+            <p class="hero-subtitle">Discover what movie enthusiasts are saying</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ total_reviews }}</span>
+                    <span class="stat-label">Total Reviews</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if reviews %}
+    <!-- Reviews Grid -->
+    <div class="reviews-grid">
+        {% for review in reviews %}
+        <div class="review-card">
+            <!-- Gold Accent Line -->
+            <div class="gold-accent"></div>
+            
+            <!-- Reviewer Info at Top -->
+            <div class="reviewer-top" onclick="location.href='{% url 'director:director_review_detail' review.review_id %}'">
+                <div class="reviewer-avatar">
+                    {% if review.reviewer_profile_image %}
+                        <img src="{{ review.reviewer_profile_image }}" alt="{{ review.reviewer_name }}">
+                    {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="reviewer-info">
+                    <span class="reviewer-name">{{ review.reviewer_name }}</span>
+                    <span class="reviewer-type 
+                        {% if review.reviewer_type == 'Director' %}director-badge
+                        {% elif review.reviewer_type == 'Crew' %}crew-badge
+                        {% else %}member-badge{% endif %}">
+                        {{ review.reviewer_type }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Card Image -->
+            <div class="card-image" onclick="location.href='{% url 'director:director_review_detail' review.review_id %}'">
+                {% if review.movie_poster %}
+                <img src="{{ review.movie_poster.url }}" alt="{{ review.movie_title }}">
+                {% else %}
+                <div class="no-image">
+                    <i class="bi bi-film"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Year Badge -->
+                <div class="year-badge">
+                    <i class="bi bi-calendar3"></i>
+                    {{ review.release_year }}
+                </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="card-content" onclick="location.href='{% url 'director:director_review_detail' review.review_id %}'">
+                <h3 class="movie-title">{{ review.movie_title }}</h3>
+                
+                <!-- Star Rating -->
+                <div class="star-rating">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="rating-text">{{ review.rating }}/5</span>
+                </div>
+
+                <!-- Review Text -->
+                <p class="review-text">{{ review.review_text|truncatechars:100 }}</p>
+            </div>
+
+            <!-- Card Footer with Like, Comment and Read More -->
+            <div class="card-footer">
+                <div class="action-buttons">
+                    <!-- Like Button with Count -->
+                    <button class="action-btn like-btn {% if review.review_id in user_liked_reviews %}liked{% endif %}" 
+                            onclick="toggleLike('{% url 'director:director_toggle_like' review.review_id %}', event, {{ review.review_id }})"
+                            data-review-id="{{ review.review_id }}">
+                        <i class="bi {% if review.review_id in user_liked_reviews %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        <span class="like-count" id="like-count-{{ review.review_id }}">{{ review.likes_count }}</span>
+                    </button>
+                    
+                    <!-- Comment Button with Count -->
+                    <button class="action-btn comment-btn" 
+                            onclick="location.href='{% url 'director:director_review_detail' review.review_id %}#comments'">
+                        <i class="bi bi-chat"></i>
+                        <span>{{ review.comment_count }}</span>
+                    </button>
+                </div>
+                
+                <!-- Read More Button -->
+                <a href="{% url 'director:director_review_detail' review.review_id %}" class="read-more-btn">
+                    Read More <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if reviews.has_other_pages %}
+    <div class="pagination-wrapper">
+        <ul class="pagination">
+            {% if reviews.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reviews.previous_page_number }}" aria-label="Previous">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in reviews.paginator.page_range %}
+                {% if reviews.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > reviews.number|add:'-3' and num < reviews.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if reviews.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reviews.next_page_number }}" aria-label="Next">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-camera-reels"></i>
+        </div>
+        <h2>No Reviews Yet</h2>
+        <p>Be the first to share your thoughts on a movie!</p>
+        <a href="{% url 'director:add_review' %}" class="btn-add-review">
+            <i class="bi bi-plus-circle"></i>
+            Write a Review
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+
+.reviews-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0A0A0A 0%, #151515 100%);
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 60px;
+}
+
+/* Hero Section */
+.reviews-hero {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0A0A0A 100%);
+    padding: 60px 20px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.reviews-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+    animation: heroGlow 10s ease-in-out infinite;
+}
+
+@keyframes heroGlow {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-20px, 20px) rotate(5deg); }
+}
+
+.hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: #D4AF37;
+    margin: 0 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.hero-title i {
+    font-size: 56px;
+    animation: titleFloat 3s ease-in-out infinite;
+}
+
+@keyframes titleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.hero-subtitle {
+    color: #999;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+}
+
+.stat-item {
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 50px;
+    padding: 15px 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: 700;
+    color: #D4AF37;
+}
+
+.stat-label {
+    color: #FFF;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Reviews Grid */
+.reviews-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+/* Review Card */
+.review-card {
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-8px);
+    border-color: #D4AF37;
+    box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+}
+
+.gold-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #D4AF37, #FFD700, #D4AF37);
+    z-index: 2;
+}
+
+/* Reviewer Info at Top */
+.reviewer-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 15px 5px 15px;
+    cursor: pointer;
+}
+
+.reviewer-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #D4AF37;
+    flex-shrink: 0;
+}
+
+.reviewer-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #1E1E1E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 28px;
+}
+
+.reviewer-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.reviewer-name {
+    color: #FFF;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.reviewer-type {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+    margin-top: 2px;
+}
+
+.director-badge {
+    background: #D4AF37;
+    color: #0A0A0A;
+}
+
+.crew-badge {
+    background: #17a2b8;
+    color: white;
+}
+
+.member-badge {
+    background: #6c757d;
+    color: white;
+}
+
+/* Card Image */
+.card-image {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    margin: 0 15px 15px 15px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.review-card:hover .card-image img {
+    transform: scale(1.1);
+}
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #222, #1a1a1a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4AF37;
+    font-size: 60px;
+    opacity: 0.5;
+}
+
+/* Year Badge */
+.year-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    color: #FFF;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 2;
+}
+
+.year-badge i {
+    color: #D4AF37;
+}
+
+/* Card Content */
+.card-content {
+    padding: 0 15px 10px 15px;
+    cursor: pointer;
+}
+
+.movie-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 0 0 8px;
+    line-height: 1.3;
+}
+
+/* Star Rating */
+.star-rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 10px;
+}
+
+.star-rating i {
+    font-size: 14px;
+}
+
+.star-rating .bi-star-fill {
+    color: #FFD700;
+}
+
+.star-rating .bi-star {
+    color: #666;
+}
+
+.rating-text {
+    margin-left: 8px;
+    color: #999;
+    font-size: 12px;
+}
+
+/* Review Text */
+.review-text {
+    color: #AAA;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Card Footer */
+.card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px 15px 15px;
+    border-top: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.action-btn {
+    background: transparent;
+    border: none;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.action-btn:hover {
+    background: rgba(212, 175, 55, 0.1);
+    color: #D4AF37;
+}
+
+.like-btn.liked {
+    color: #dc3545;
+}
+
+.like-btn.liked i {
+    color: #dc3545;
+}
+
+.like-btn.liked:hover {
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.comment-btn:hover {
+    color: #17a2b8;
+}
+
+.action-btn i {
+    font-size: 16px;
+}
+
+.read-more-btn {
+    color: #D4AF37;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.read-more-btn:hover {
+    gap: 8px;
+}
+
+/* Pagination */
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.pagination {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+    padding: 0;
+}
+
+.page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #1E1E1E;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 8px;
+    color: #D4AF37;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.page-link:hover {
+    background: #D4AF37;
+    color: #0A0A0A;
+    border-color: #D4AF37;
+}
+
+.page-item.active .page-link {
+    background: #D4AF37;
+    color: #0A0A0A;
+    border-color: #D4AF37;
+}
+
+/* Empty State */
+.empty-state {
+    max-width: 600px;
+    margin: 100px auto;
+    text-align: center;
+    padding: 60px 40px;
+    background: #151515;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 20px;
+}
+
+.empty-icon i {
+    font-size: 80px;
+    color: #D4AF37;
+    opacity: 0.5;
+    margin-bottom: 20px;
+}
+
+.empty-state h2 {
+    color: #FFF;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #999;
+    font-size: 16px;
+    margin-bottom: 30px;
+}
+
+.btn-add-review {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #D4AF37 0%, #996515 100%);
+    color: #0A0A0A;
+    padding: 14px 35px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.btn-add-review:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 36px;
+    }
+    
+    .hero-title i {
+        font-size: 42px;
+    }
+    
+    .hero-subtitle {
+        font-size: 16px;
+    }
+    
+    .stat-item {
+        padding: 12px 25px;
+    }
+    
+    .stat-number {
+        font-size: 28px;
+    }
+    
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .card-footer {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+// Toggle like function - Updates UI dynamically without refresh
+function toggleLike(url, event, reviewId) {
+    event.stopPropagation(); // Prevent card click
+    
+    const button = event.currentTarget;
+    const icon = button.querySelector('i');
+    const likeCountSpan = document.getElementById(`like-count-${reviewId}`);
+    
+    // Disable button momentarily to prevent double clicks
+    button.disabled = true;
+    
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Update the count
+            likeCountSpan.textContent = data.likes_count;
+            
+            // Update the visual style (Icon and Class)
+            if (data.liked) {
+                button.classList.add('liked');
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill');
+            } else {
+                button.classList.remove('liked');
+                icon.classList.remove('bi-heart-fill');
+                icon.classList.add('bi-heart');
+            }
+        } else {
+            console.error('Server error:', data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        // No reload, just log error or handle gracefully
+    })
+    .finally(() => {
+        // Re-enable button
+        button.disabled = false;
+    });
+}
+</script>
+
+{% endblock %}
